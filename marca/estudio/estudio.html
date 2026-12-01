@@ -794,13 +794,18 @@ const CAMPOS_OFERTA_BASE = [
 /* Historia: Horario (sin patrón: las ilustraciones en línea no están entre las imágenes de marca disponibles) */
 function fondoHorario(ctx) { lienzoBase(ctx, 1080, 1920, C.granate); }
 function textosHorario(ctx, v) {
-  logoIzq(ctx, 'logo_crema', 96, 250, 100);
+  // Reparto vertical (zona útil 250–1670): logotipo, titular, filas y Solete abajo
+  const lw = 520, lh = lw / 1.96;
+  logoIzq(ctx, 'logo_crema', 540 - lw / 2, 260, lh);
   const t = v.titulo || '';
-  const s = ajustar(ctx, t, FD, 888, 200, 80, 0), m = metricas(ctx, FD(s));
-  G(ctx, 'titular', () => texto(ctx, t, 96, baseCss(400, 0.9 * s, m), { font: FD(s), color: C.sol, maxW: 888 }));
+  const s = ajustar(ctx, t, FD, 888, 170, 70, 0), m = metricas(ctx, FD(s));
+  G(ctx, 'titular', () => texto(ctx, t, 540, baseCss(560, 0.9 * s, m), { font: FD(s), color: C.sol, align: 'center', maxW: 888 }));
   const filas = (v.filas || []).slice(0, 8), n = filas.length;
+  const sol = img(ASSETS.solete_feliz);
+  if (sol) G(ctx, 'solete', () => girar(ctx, 540, 1520, -6, () => ctx.drawImage(sol, 390, 1370, 300, 300)));
   if (!n) return;
-  const y0 = 700, pitch = Math.min(190, 800 / n), sz = Math.min(60, pitch * 0.34);
+  const aY0 = 745, aY1 = 1345, pitch = Math.min(160, (aY1 - aY0) / n), sz = Math.min(56, pitch * 0.46);
+  const y0 = aY0 + ((aY1 - aY0) - n * pitch) / 2;
   const m1 = metricas(ctx, FT(700, sz)), m2 = metricas(ctx, FT(500, sz));
   G(ctx, 'filas', () => {
     ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = C.crema;
