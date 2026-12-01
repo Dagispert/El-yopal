@@ -67,7 +67,9 @@
 
   /* Vista previa */
   #vista { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; min-width: 0; min-height: 0; overflow: auto; }
-  #lienzo { display: block; background: #FFFFFF; border: 1px solid var(--linea); box-shadow: 0 2px 14px rgba(74, 14, 24, .12); max-width: 100%; }
+  #marco { position: relative; line-height: 0; flex: none; border: 1px solid var(--linea); box-shadow: 0 2px 14px rgba(74, 14, 24, .12); background: #FFFFFF; }
+  #lienzo { display: block; }
+  #sobre { position: absolute; left: 0; top: 0; touch-action: none; }
   #medida { margin: 12px 0 0; font-size: 14px; color: var(--suave); text-align: center; }
 
   /* Formulario */
@@ -94,6 +96,13 @@
   .slot-mini[aria-pressed="true"] { border-color: var(--granate); }
   .slot-mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
+  #productos h2 { font-size: 20px; margin-bottom: 4px; }
+  .prod { border: 2px solid var(--linea); border-radius: 8px; padding: 6px; }
+  .prod.sel { border-color: var(--granate); }
+  .prod .sel-btn { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 2px; text-align: left; font-weight: 700; font-size: 14px; border-radius: 6px; }
+  .prod .sel-btn img { width: 40px; height: 40px; object-fit: contain; background: var(--crema); border-radius: 6px; padding: 2px; flex: none; }
+  .prod .acciones { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; align-items: center; }
+  .prod .capa { font-size: 13px; display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 600; }
   #acciones { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--linea); }
   #acciones .par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #acciones .btn { width: 100%; }
@@ -157,13 +166,26 @@
   </aside>
 
   <main id="vista" aria-label="Vista previa">
-    <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa de la pieza"></canvas>
+    <div id="marco">
+      <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa de la pieza"></canvas>
+      <canvas id="sobre" aria-hidden="true"></canvas>
+    </div>
     <p id="medida"></p>
   </main>
 
   <section id="panel" aria-labelledby="titulo-plantilla">
     <h1 id="titulo-plantilla">Producto</h1>
     <form id="formulario" onsubmit="return false" autocomplete="off"></form>
+    <section id="productos" aria-labelledby="t-productos">
+      <h2 id="t-productos">Productos</h2>
+      <p class="ayuda">Pulsa un producto en la vista previa para moverlo, girarlo o cambiar su tamaño.</p>
+      <div class="fila" style="margin-top:8px">
+        <button type="button" class="btn btn-peq btn-primario" id="btn-anadir">Añadir producto</button>
+        <button type="button" class="btn btn-peq" id="btn-repartir">Repartir productos</button>
+      </div>
+      <p class="ayuda" id="msg-anadir" hidden>Ahora elige una foto en «Mis fotos».</p>
+      <ul class="lista" id="lista-productos" style="margin-top:10px"></ul>
+    </section>
     <div id="acciones">
       <button type="button" class="btn btn-primario" id="btn-descargar">Descargar PNG</button>
       <div class="par">
@@ -186,7 +208,7 @@
 
 <script>
 {
-const ASSETS = { logo_crema:"/_blob/ce67ca8b61832f086c14ded4264e2327", logo_granate:"/_blob/36ffed6399f34c40a4c592fa76099164", logo_tinta:"/_blob/ae5a353a4901d1c03538f108a8679301", solete_feliz:"/_blob/6b888c767353b889c1c0e9a864fcc116", solete_guino:"/_blob/ed56af21ad6295ae8a948e64327f49cb", solete_sorpresa:"/_blob/ffc7e132fb89ece90745fcfa289491ed", solete_tinta:"/_blob/f0a5923b546aa4eb5baf986d96ae6e1f", base_sol:"/_blob/e83ded70b685966749d1271eed7799bf", base_crema:"/_blob/7f54e261fe704e60ccfe958f5f0d55d6", galleta_choco:"/_blob/cae45473f473866a32bb0223fb3c54fa", galleta_lotus:"/_blob/dae3789ffa02289be7994442e1a5a0dc", galleta_pistacho:"/_blob/8b6503f8000e7ab73a76859a968c460f", vaso:"/_blob/aba41149c7fc100c8a116f3d2a05f206", lata:"/_blob/9401cf14adf6114df69ee643cf63487f", snack:"/_blob/10d6f6b8fe48fb8d0083d6964db0b499", chocolatina:"/_blob/cb044958fc45dc43f1fc804d2d2df8e3" };
+const ASSETS = { logo_crema:"/_blob/ce67ca8b61832f086c14ded4264e2327", logo_granate:"/_blob/36ffed6399f34c40a4c592fa76099164", logo_tinta:"/_blob/ae5a353a4901d1c03538f108a8679301", solete_feliz:"/_blob/6b888c767353b889c1c0e9a864fcc116", solete_guino:"/_blob/ed56af21ad6295ae8a948e64327f49cb", solete_sorpresa:"/_blob/ffc7e132fb89ece90745fcfa289491ed", solete_tinta:"/_blob/f0a5923b546aa4eb5baf986d96ae6e1f", galleta_choco:"/_blob/cae45473f473866a32bb0223fb3c54fa", galleta_lotus:"/_blob/dae3789ffa02289be7994442e1a5a0dc", galleta_pistacho:"/_blob/8b6503f8000e7ab73a76859a968c460f", vaso:"/_blob/aba41149c7fc100c8a116f3d2a05f206", lata:"/_blob/9401cf14adf6114df69ee643cf63487f", snack:"/_blob/10d6f6b8fe48fb8d0083d6964db0b499", chocolatina:"/_blob/cb044958fc45dc43f1fc804d2d2df8e3" };
 
 const $ = (id) => document.getElementById(id);
 const C = { granate: '#8C1D2F', hondo: '#4A0E18', crema: '#FFF4E2', sol: '#FFC83D', azul: '#6F8FCF', tinta: '#2B1014', suave: '#6E4A4F' };
@@ -322,19 +344,6 @@ function bbox(im) {
   bbCache.set(im, r);
   return r;
 }
-/* Dibuja la imagen "contain" dentro de una caja, con giro y escala desde el centro */
-function foto(ctx, im, x, y, w, h, deg, esc) {
-  if (!im) return null;
-  const r = Math.min(w / im.naturalWidth, h / im.naturalHeight) * (esc || 1);
-  const dw = im.naturalWidth * r, dh = im.naturalHeight * r;
-  const cx = x + w / 2, cy = y + h / 2;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((deg || 0) * RAD);
-  ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
-  ctx.restore();
-  return { cx, cy, dw, dh, deg: deg || 0 };
-}
 function sombra(ctx, im, d) {
   if (!im || !d) return;
   const b = bbox(im);
@@ -417,9 +426,50 @@ function pildora(ctx, x, y, deg, t, size, bg, fg) {
 }
 function lienzoBase(ctx, w, h, color) { ctx.fillStyle = color; ctx.fillRect(0, 0, w, h); }
 
-/* ---------- Plantillas: dibujo ---------- */
-function dibujarProducto(ctx, v) {
-  lienzoBase(ctx, 1080, 1350, C.granate);
+/* ---------- Productos como objetos libres ---------- */
+/* Cada producto: { id, foto, x, y, ancho, giro, capa }. x, y = centro de la imagen en px de lienzo; ancho = ancho de la imagen. */
+const ASP = { galleta_choco: 1, galleta_lotus: 2400 / 1792, galleta_pistacho: 1, vaso: 986 / 1449, lata: 1, snack: 1, chocolatina: 1000 / 621 };
+let uidN = 0;
+const uid = () => 'p' + Date.now().toString(36) + (++uidN).toString(36) + Math.floor(Math.random() * 1e5).toString(36);
+/* Convierte una caja de la maqueta (contain) en producto */
+function caja(foto, x, y, w, h, giro, capa, esc) {
+  const asp = ASP[foto] || 1; // ancho / alto
+  const dw = Math.min(w, h * asp) * (esc || 1);
+  return { foto, x: x + w / 2, y: y + h / 2, ancho: dw, giro, capa: capa || 'detras' };
+}
+const KC = 1240 / 1080, DYC = (1754 - 1520 * KC) / 2;
+const cajaCartel = (foto, x, y, w, h, giro, capa) => caja(foto, x * KC, y * KC + DYC, w * KC, h * KC, giro, capa);
+const rot = (x, y, deg) => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return [x * c - y * s, x * s + y * c]; };
+const CARTEL_LAY = {
+  f3: [[30, 740, 520, 520, -4], [290, 800, 400, 400, 6], [430, 850, 612, 380, 16]],
+  f2: [[100, 690, 400, 590, -4], [440, 730, 580, 580, 6]],
+  f1: [[190, 720, 700, 560, 0]]
+};
+
+function info(o) {
+  const im = img(srcFoto(o.foto));
+  const ar = im ? im.naturalHeight / im.naturalWidth : (ASP[o.foto] ? 1 / ASP[o.foto] : 1);
+  const bb = im ? bbox(im) : { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const w = o.ancho, h = w * ar;
+  return { im, w, h, ar, bb, l: { x0: (bb.x0 - 0.5) * w, x1: (bb.x1 - 0.5) * w, y0: (bb.y0 - 0.5) * h, y1: (bb.y1 - 0.5) * h } };
+}
+function dibObj(ctx, o, conSombra) {
+  const g = info(o);
+  if (!g.im) return;
+  if (conSombra) sombra(ctx, g.im, { cx: o.x, cy: o.y, dw: g.w, dh: g.h, deg: o.giro });
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  ctx.rotate(o.giro * RAD);
+  ctx.drawImage(g.im, -g.w / 2, -g.h / 2, g.w, g.h);
+  ctx.restore();
+}
+function productos(ctx, T, v, capa) {
+  (v.fotos || []).forEach((o) => { if ((o.capa || 'detras') === capa) dibObj(ctx, o, T.sombra); });
+}
+
+/* ---------- Plantillas: dibujo (fondo / textos) ---------- */
+function fondoProducto(ctx) { lienzoBase(ctx, 1080, 1350, C.granate); }
+function textosProducto(ctx, v) {
   const lw = logo(ctx, 'logo_crema', 984, 72, 110);
   const ante = rotulo(v.antetitulo);
   const sa = ajustar(ctx, ante, (s) => FT(700, s), 888 - lw - 30, 34, 18, 0.08);
@@ -428,9 +478,6 @@ function dibujarProducto(ctx, v) {
 
   const r = envolver(ctx, v.nombre, FD, { maxW: 888, maxLines: 2, max: 190, min: 72, lh: 0.88 });
   lineas(ctx, r, FD, 96, 190, 0.88, { color: C.crema, maxW: 888 });
-
-  const im = img(srcFoto(v.foto));
-  foto(ctx, im, 200, 520, 736, 736, Number(v.giro) || 0, (Number(v.tam) || 100) / 100);
 
   const precio = normPrecio(v.precio);
   if (precio) pegatinaPrecio(ctx, 862, 642, 230, -8, precio, 60, rotulo(v.textoPrecio));
@@ -446,10 +493,11 @@ function dibujarProducto(ctx, v) {
   texto(ctx, 'URBAN EXPRESS · CAFÉ & GALLETAS', 96, 1278 - mf.fd, { font: FT(700, 26), color: C.crema, ls: 0.08 * 26, alpha: 0.85, maxW: 888 });
 }
 
-function dibujarNovedad(ctx, v) {
+function fondoNovedad(ctx) {
   lienzoBase(ctx, 1080, 1350, C.crema);
   ctx.fillStyle = C.azul; rrect(ctx, 0, 0, 1080, 760, [0, 0, 32, 32]); ctx.fill();
-  foto(ctx, img(srcFoto(v.foto)), 170, 80, 736, 736, 0, 1);
+}
+function textosNovedad(ctx, v) {
   const sol = img(ASSETS['solete_' + (v.cara || 'sorpresa')]);
   if (sol) girar(ctx, 900, 180, 10, () => ctx.drawImage(sol, 790, 70, 220, 220 * sol.naturalHeight / sol.naturalWidth));
   const et = rotulo(v.etiqueta);
@@ -469,7 +517,8 @@ function dibujarNovedad(ctx, v) {
   logoIzq(ctx, 'logo_granate', 96, 1350 - 70 - 100, 100);
 }
 
-function dibujarPalabra(ctx, v) {
+/* La palabra repetida es fondo: los productos van encima */
+function fondoPalabra(ctx, v) {
   lienzoBase(ctx, 1080, 1350, C.granate);
   const p = rotulo((v.palabra || '').trim()) || ' ';
   const base = 236;
@@ -488,13 +537,8 @@ function dibujarPalabra(ctx, v) {
     if (i % 2 === 0) texto(ctx, t, x, b, { font: FD(size), color: C.crema, maxW: 1090 });
     else texto(ctx, t, x, b, { font: FD(size), color: C.sol, stroke: 4, maxW: 1090 });
   }
-  const f1 = img(srcFoto(v.foto1)), f2 = img(srcFoto(v.foto2));
-  if (f1 && f2) {
-    foto(ctx, f1, 180, 390, 552, 552, -10, 1);
-    foto(ctx, f2, 460, 520, 552, 552, 10, 1);
-  } else if (f1 || f2) {
-    foto(ctx, f1 || f2, 240, 400, 600, 600, -8, 1);
-  }
+}
+function textosPalabra(ctx, v) {
   ctx.fillStyle = C.hondo; ctx.fillRect(0, 1150, 1080, 200);
   const lw = logo(ctx, 'logo_crema', 984, 1250 - 55, 110);
   const frase = rotulo(v.frase);
@@ -503,22 +547,13 @@ function dibujarPalabra(ctx, v) {
   texto(ctx, frase, 96, 1250 - mf.h / 2 + mf.fa, { font: FT(700, s), color: C.crema, ls: 0.08 * s });
 }
 
-function dibujarEncuesta(ctx, v) {
-  lienzoBase(ctx, 1080, 1920, C.granate);
+function fondoEncuesta(ctx) { lienzoBase(ctx, 1080, 1920, C.granate); }
+function textosEncuesta(ctx, v) {
   const ante = rotulo(v.antetitulo);
   const ma = metricas(ctx, FT(700, 44));
   texto(ctx, ante, 540, 260 + ma.fa, { font: FT(700, 44), color: C.sol, align: 'center', ls: 0.08 * 44, maxW: 888 });
-
   const r = envolver(ctx, v.pregunta, FD, { maxW: 888, maxLines: 5, max: 150, min: 60, lh: 0.92, maxH: 700 });
   lineas(ctx, r, FD, 540, 340, 0.92, { color: C.crema, align: 'center', maxW: 888 });
-
-  const f1 = img(srcFoto(v.foto1)), f2 = img(srcFoto(v.foto2));
-  if (f1 && f2) {
-    foto(ctx, f1, 119, 1080, 391, 391, -8, 1);
-    foto(ctx, f2, 570, 1080, 391, 391, 10, 1);
-  } else if (f1 || f2) {
-    foto(ctx, f1 || f2, 344, 1060, 391, 391, -8, 1);
-  }
   ctx.fillStyle = C.crema; rrect(ctx, 150, 1500, 780, 150, 75); ctx.fill();
   const bt = rotulo(v.boton);
   const s = ajustar(ctx, bt, (z) => FT(700, z), 680, 36, 18, 0.08);
@@ -529,42 +564,36 @@ function dibujarEncuesta(ctx, v) {
   logo(ctx, 'logo_crema', 540 + lw / 2, 1700, 110);
 }
 
-/* Carteles: se compone sobre la base fija; coordenadas de la maqueta (1080 × 1520) escaladas */
-const CART = {
-  f3: [[30, 740, 520, 520, -4], [290, 800, 400, 400, 6], [430, 850, 612, 380, 16]],
-  f2: [[100, 690, 400, 590, -4], [440, 730, 580, 580, 6]],
-  f1: [[190, 720, 700, 560, 0]]
-};
-function dibujarCartel(ctx, v) {
-  const W = 1240, H = 1754, k = W / 1080;
-  const crema = v.fondo === 'crema';
-  const base = img(ASSETS[crema ? 'base_crema' : 'base_sol']);
-  lienzoBase(ctx, W, H, crema ? C.crema : C.sol);
-  if (base) ctx.drawImage(base, 0, 0, W, H);
-  ctx.save();
-  ctx.translate(0, (H - 1520 * k) / 2);
-  ctx.scale(k, k);
+/* Cartel: base dibujada en vector. Medidas tomadas de la base del cliente (fracciones de ancho y alto) sobre 1240 × 1754 */
+const CARTEL_CREMA = '#F7EBDB';
+function bandaY(v) { return v.fondo === 'crema' ? 1461 : 1444; }
+function fondoCartel(ctx, v) {
+  lienzoBase(ctx, 1240, 1754, v.fondo === 'crema' ? CARTEL_CREMA : C.sol);
+}
+function textosCartel(ctx, v) {
+  const W = 1240, H = 1754, k = KC;
+  // Rótulo fijo arriba a la izquierda (ancho de tinta 785 px, arranca en x = 103)
+  const rt = 'COMBÍNALOS COMO QUIERAS';
+  const w100 = ancho(ctx, rt, FT(800, 100), 12);
+  const sr = 100 * 785 / w100;
+  texto(ctx, rt, 103, 168, { font: FT(800, sr), color: C.hondo, ls: 0.12 * sr });
+  // Solete a una tinta arriba a la derecha
+  const st = img(ASSETS.solete_tinta);
+  if (st) ctx.drawImage(st, 1037 - 120, 248 - 120, 240, 240);
+  // Banda granate con el logo a la izquierda
+  const by = bandaY(v);
+  ctx.fillStyle = C.granate; ctx.fillRect(0, by, W, H - by);
+  const lh0 = 188, ly = by + (H - by) / 2 - lh0 / 2;
+  logoIzq(ctx, 'logo_crema', 87, ly, lh0);
 
+  ctx.save();
+  ctx.translate(0, DYC);
+  ctx.scale(k, k);
   const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
   const s1 = ajustar(ctx, l1, FD, 700, 260, 90, 0), s2 = ajustar(ctx, l2, FD, 880, 260, 90, 0);
   const s = Math.min(s1, s2), lh = 0.9 * s, m = metricas(ctx, FD(s));
   texto(ctx, l1, 110, baseCss(170, lh, m), { font: FD(s), color: C.granate, maxW: 700 });
   texto(ctx, l2, 110, baseCss(170 + lh, lh, m), { font: FD(s), color: C.granate, maxW: 880 });
-
-  const fs = [v.foto1, v.foto2, v.foto3].map((f) => f && img(srcFoto(f)) ? { im: img(srcFoto(f)) } : null).filter(Boolean);
-  const lay = CART['f' + Math.min(fs.length, 3)];
-  if (lay) {
-    const dib = fs.slice(0, 3).map((f, i) => { const c = lay[i]; return { im: f.im, c }; });
-    const orden = dib.length === 3 ? [0, 2, 1] : dib.map((_, i) => i);
-    // primero las sombras (en el suelo), después las fotos
-    const geo = dib.map((d) => {
-      const [x, y, w, h, deg] = d.c;
-      const r = Math.min(w / d.im.naturalWidth, h / d.im.naturalHeight);
-      return { cx: x + w / 2, cy: y + h / 2, dw: d.im.naturalWidth * r, dh: d.im.naturalHeight * r, deg };
-    });
-    orden.forEach((i) => sombra(ctx, dib[i].im, geo[i]));
-    orden.forEach((i) => { const [x, y, w, h, deg] = dib[i].c; foto(ctx, dib[i].im, x, y, w, h, deg, 1); });
-  }
   if (v.nota) {
     const sn = ajustar(ctx, v.nota, FM, 340, 70, 36, 0);
     const mn = metricas(ctx, FM(sn));
@@ -579,85 +608,104 @@ function dibujarCartel(ctx, v) {
 }
 
 /* ---------- Definición de plantillas y campos ---------- */
-const T_FOTO = (id, etiqueta, opcional) => ({ id, tipo: 'foto', etiqueta, opcional: !!opcional });
+const CAMPOS_CARTEL = [
+  { id: 'fondo', tipo: 'opciones', etiqueta: 'Fondo', opciones: [['sol', 'Sol (calle)'], ['crema', 'Crema (local)']] },
+  { id: 'l1', tipo: 'texto', etiqueta: 'Titular, línea 1', max: 16, norm: 'titular' },
+  { id: 'l2', tipo: 'texto', etiqueta: 'Titular, línea 2', max: 16, norm: 'titular' },
+  { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 24 },
+  { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 36 }
+];
+const cajaZ = (x, y, w, h) => [x * KC, y * KC + DYC, w * KC, h * KC];
 const PLANT = {
   producto: {
-    nombre: 'Producto', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarProducto,
+    nombre: 'Producto', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoProducto, textos: textosProducto,
+    caja: [120, 520, 840, 700],
     campos: [
       { id: 'antetitulo', tipo: 'texto', etiqueta: 'Antetítulo', max: 30 },
       { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 30, ayuda: 'Se parte en dos líneas si hace falta.' },
       { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
       { id: 'textoPrecio', tipo: 'texto', etiqueta: 'Texto bajo el precio', max: 18 },
-      { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 26 },
-      T_FOTO('foto', 'Foto'),
-      { id: 'giro', tipo: 'rango', etiqueta: 'Giro de la foto', min: -15, max: 15, paso: 1, unidad: '°' },
-      { id: 'tam', tipo: 'rango', etiqueta: 'Tamaño de la foto', min: 80, max: 120, paso: 1, unidad: ' %' }
+      { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 26 }
     ],
-    defecto: { antetitulo: 'Galletas artesanas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta', nota: '¡recién horneada!', foto: 'galleta_choco', giro: 0, tam: 100 }
+    defecto: () => ({ antetitulo: 'Galletas artesanas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta', nota: '¡recién horneada!', fotos: [caja('galleta_choco', 200, 520, 736, 736, 0)] })
   },
   novedad: {
-    nombre: 'Novedad', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarNovedad,
+    nombre: 'Novedad', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoNovedad, textos: textosNovedad,
+    caja: [96, 100, 888, 620],
     campos: [
       { id: 'etiqueta', tipo: 'texto', etiqueta: 'Etiqueta', max: 24 },
       { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 16 },
       { id: 'descripcion', tipo: 'area', etiqueta: 'Descripción', max: 100, ayuda: 'Hasta dos líneas.' },
       { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
-      T_FOTO('foto', 'Foto'),
       { id: 'cara', tipo: 'opciones', etiqueta: 'Cara del Solete', opciones: [['sorpresa', 'Sorpresa'], ['feliz', 'Feliz'], ['guino', 'Guiño']] }
     ],
-    defecto: { etiqueta: 'Nuevo sabor', nombre: 'Lotus', descripcion: 'Galleta especiada con crema Lotus por dentro. Hasta que se acaben.', precio: '2,80 €', foto: 'galleta_lotus', cara: 'sorpresa' }
+    defecto: () => ({ etiqueta: 'Nuevo sabor', nombre: 'Lotus', descripcion: 'Galleta especiada con crema Lotus por dentro. Hasta que se acaben.', precio: '2,80 €', cara: 'sorpresa', fotos: [caja('galleta_lotus', 170, 80, 736, 736, 0)] })
   },
   palabra: {
-    nombre: 'Palabra repetida', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarPalabra,
+    nombre: 'Palabra repetida', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoPalabra, textos: textosPalabra,
+    caja: [90, 330, 900, 780],
     campos: [
       { id: 'palabra', tipo: 'texto', etiqueta: 'Palabra', max: 14, ayuda: 'Se repite en cinco líneas.' },
-      { id: 'frase', tipo: 'texto', etiqueta: 'Frase de la banda', max: 40 },
-      T_FOTO('foto1', 'Foto 1', true),
-      T_FOTO('foto2', 'Foto 2', true)
+      { id: 'frase', tipo: 'texto', etiqueta: 'Frase de la banda', max: 40 }
     ],
-    defecto: { palabra: 'GALLETAS', frase: 'Artesanas · todos los días', foto1: 'galleta_choco', foto2: 'galleta_pistacho' }
+    defecto: () => ({ palabra: 'GALLETAS', frase: 'Artesanas · todos los días', fotos: [caja('galleta_choco', 180, 390, 552, 552, -10), caja('galleta_pistacho', 460, 520, 552, 552, 10)] })
   },
   encuesta: {
-    nombre: 'Encuesta', grupo: 'instagram', w: 1080, h: 1920, m: 1, medida: 'Historia 1080 × 1920 px', dibujar: dibujarEncuesta,
+    nombre: 'Encuesta', grupo: 'instagram', w: 1080, h: 1920, m: 1, medida: 'Historia 1080 × 1920 px', fondo: fondoEncuesta, textos: textosEncuesta,
+    caja: [96, 1060, 888, 420],
     campos: [
       { id: 'antetitulo', tipo: 'texto', etiqueta: 'Antetítulo', max: 28 },
       { id: 'pregunta', tipo: 'area', etiqueta: 'Pregunta', max: 70, ayuda: 'Se reparte en líneas sola.' },
-      T_FOTO('foto1', 'Foto 1', true),
-      T_FOTO('foto2', 'Foto 2', true),
       { id: 'boton', tipo: 'texto', etiqueta: 'Texto del botón', max: 30 }
     ],
-    defecto: { antetitulo: 'Pregunta seria', pregunta: '¿Equipo choco o equipo Lotus?', foto1: 'galleta_choco', foto2: 'galleta_lotus', boton: 'Aquí va la encuesta' }
+    defecto: () => ({ antetitulo: 'Pregunta seria', pregunta: '¿Equipo choco o equipo Lotus?', boton: 'Aquí va la encuesta', fotos: [caja('galleta_choco', 119, 1080, 391, 391, -8), caja('galleta_lotus', 570, 1080, 391, 391, 10)] })
   },
   combo: {
-    nombre: 'Oferta combo', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', dibujar: dibujarCartel,
-    campos: [
-      { id: 'fondo', tipo: 'opciones', etiqueta: 'Fondo', opciones: [['sol', 'Sol (calle)'], ['crema', 'Crema (local)']] },
-      { id: 'l1', tipo: 'texto', etiqueta: 'Titular, línea 1', max: 16, norm: 'titular' },
-      { id: 'l2', tipo: 'texto', etiqueta: 'Titular, línea 2', max: 16, norm: 'titular' },
-      { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 24 },
-      { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 36 },
-      T_FOTO('foto1', 'Foto 1', true),
-      T_FOTO('foto2', 'Foto 2', true),
-      T_FOTO('foto3', 'Foto 3', true)
-    ],
-    defecto: { fondo: 'sol', l1: '3 por', l2: '3,45 €', nota: '...a elegir', banda: 'bebida + snack + dulce', foto1: 'lata', foto2: 'snack', foto3: 'chocolatina' }
+    nombre: 'Oferta combo', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', fondo: fondoCartel, textos: textosCartel, sombra: true,
+    caja: cajaZ(40, 720, 1000, 520), campos: CAMPOS_CARTEL,
+    defecto: () => ({ fondo: 'sol', l1: '3 por', l2: '3,45 €', nota: '...a elegir', banda: 'bebida + snack + dulce', fotos: [
+      cajaCartel('lata', 30, 740, 520, 520, -4, 'detras'),
+      cajaCartel('chocolatina', 430, 850, 612, 380, 16, 'delante'),
+      cajaCartel('snack', 290, 800, 400, 400, 6, 'delante')] })
   },
   cafe: {
-    nombre: 'Oferta café', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', dibujar: dibujarCartel,
-    campos: null, // mismos campos que el combo
-    defecto: { fondo: 'sol', l1: 'por', l2: 'solo 5 €', nota: '...a elegir', banda: 'café + galleta', foto1: 'vaso', foto2: 'galleta_choco', foto3: '' }
+    nombre: 'Oferta café', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', fondo: fondoCartel, textos: textosCartel, sombra: true,
+    caja: cajaZ(40, 720, 1000, 520), campos: CAMPOS_CARTEL,
+    defecto: () => ({ fondo: 'sol', l1: 'por', l2: 'solo 5 €', nota: '...a elegir', banda: 'café + galleta', fotos: [
+      cajaCartel('vaso', 100, 690, 400, 590, -4), cajaCartel('galleta_choco', 440, 730, 580, 580, 6)] })
   }
 };
-PLANT.cafe.campos = PLANT.combo.campos;
 const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'combo', 'cafe'];
+
+/* Diseños antiguos: fotos fijas (foto, foto1…, giro, tam) a productos libres */
+function migrar(id, c) {
+  c = Object.assign({}, c);
+  if (!Array.isArray(c.fotos)) {
+    const vie = ['foto', 'foto1', 'foto2', 'foto3'].map((k) => c[k]).filter(Boolean);
+    let L = [];
+    if (id === 'producto') L = vie.slice(0, 1).map((f) => caja(f, 200, 520, 736, 736, Number(c.giro) || 0, 'detras', (Number(c.tam) || 100) / 100));
+    else if (id === 'novedad') L = vie.slice(0, 1).map((f) => caja(f, 170, 80, 736, 736, 0));
+    else if (id === 'palabra') L = vie.length > 1 ? [caja(vie[0], 180, 390, 552, 552, -10), caja(vie[1], 460, 520, 552, 552, 10)] : vie.map((f) => caja(f, 240, 400, 600, 600, -8));
+    else if (id === 'encuesta') L = vie.length > 1 ? [caja(vie[0], 119, 1080, 391, 391, -8), caja(vie[1], 570, 1080, 391, 391, 10)] : vie.map((f) => caja(f, 344, 1060, 391, 391, -8));
+    else {
+      const lay = CARTEL_LAY['f' + Math.min(vie.length, 3)] || [];
+      L = vie.slice(0, 3).map((f, i) => cajaCartel(f, lay[i][0], lay[i][1], lay[i][2], lay[i][3], lay[i][4]));
+      if (L.length === 3) L = [L[0], L[2], L[1]];
+    }
+    c.fotos = L;
+  }
+  ['foto', 'foto1', 'foto2', 'foto3', 'giro', 'tam'].forEach((k) => { delete c[k]; });
+  c.fotos = c.fotos.filter((o) => o && o.foto).map((o) => ({ id: o.id || uid(), foto: o.foto, x: +o.x || 0, y: +o.y || 0, ancho: +o.ancho || 300, giro: +o.giro || 0, capa: o.capa === 'delante' ? 'delante' : 'detras' }));
+  return c;
+}
 
 /* ---------- Estado ---------- */
 const MARCA = [
   ['galleta_choco', 'Galleta choco chips'], ['galleta_lotus', 'Galleta Lotus'], ['galleta_pistacho', 'Galleta pistacho'],
   ['vaso', 'Vaso de café'], ['lata', 'Lata'], ['snack', 'Snack'], ['chocolatina', 'Chocolatina']
 ];
-const LS_KEY = 'yopal-estudio-v1';
-const estado = { plantilla: 'producto', valores: {}, slotActivo: null, disenoActual: null };
+const LS_KEY = 'yopal-estudio-v2';
+const estado = { plantilla: 'producto', valores: {}, disenoActual: null };
 let subidas = [];
 let disenos = [];
 let biblio = [];
@@ -665,14 +713,20 @@ let caps = { db: null, assets: null, dl: null };
 let listo = false;
 let fotoPorBorrar = null;
 let disenoPorBorrar = null;
+let selId = null;
+let modoAnadir = false;
 
-function porDefecto(id) { return JSON.parse(JSON.stringify(PLANT[id].defecto)); }
+function porDefecto(id) {
+  const d = PLANT[id].defecto();
+  d.fotos = d.fotos.map((o) => Object.assign({ id: uid() }, o));
+  return d;
+}
 function cargarLocal() {
   ORDEN.forEach((id) => { estado.valores[id] = porDefecto(id); });
   try {
     const g = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if (g && g.valores) {
-      ORDEN.forEach((id) => { if (g.valores[id] && typeof g.valores[id] === 'object') Object.assign(estado.valores[id], g.valores[id]); });
+      ORDEN.forEach((id) => { if (g.valores[id] && typeof g.valores[id] === 'object') estado.valores[id] = Object.assign(estado.valores[id], migrar(id, g.valores[id])); });
       if (PLANT[g.plantilla]) estado.plantilla = g.plantilla;
     }
   } catch (e) { /* sin almacenamiento local */ }
@@ -694,6 +748,10 @@ function srcFoto(id) {
   const f = biblio.find((x) => x.id === id);
   return f ? f.src : '/_blob/' + id;
 }
+function nombreFoto(id) { const f = biblio.find((x) => x.id === id); return f ? f.nombre : 'Producto'; }
+const vals = () => estado.valores[estado.plantilla];
+const lista = () => vals().fotos;
+const selObj = () => lista().find((o) => o.id === selId) || null;
 
 /* ---------- Aviso ---------- */
 let tAviso = 0;
@@ -710,6 +768,7 @@ function pedir() {
   if (raf) return;
   raf = requestAnimationFrame(() => { raf = 0; pintarVista(); });
 }
+/* Orden: fondo, productos de detrás, textos y logo, productos de delante. Nunca dibuja la selección. */
 function render(ctx, id, v, m) {
   const T = PLANT[id];
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -719,15 +778,21 @@ function render(ctx, id, v, m) {
   ctx.imageSmoothingQuality = 'high';
   ctx.letterSpacing = '0px';
   faltan = false;
-  T.dibujar(ctx, v);
+  T.fondo(ctx, v);
+  productos(ctx, T, v, 'detras');
+  T.textos(ctx, v);
+  productos(ctx, T, v, 'delante');
 }
 const lienzo = $('lienzo');
+const sobre = $('sobre');
 function pintarVista() {
   if (!listo) return;
   const T = PLANT[estado.plantilla];
   if (lienzo.width !== T.w || lienzo.height !== T.h) { lienzo.width = T.w; lienzo.height = T.h; }
-  render(lienzo.getContext('2d'), estado.plantilla, estado.valores[estado.plantilla], 1);
+  render(lienzo.getContext('2d'), estado.plantilla, vals(), 1);
+  pintarSobre();
 }
+const escala = () => (lienzo.clientWidth || 1) / PLANT[estado.plantilla].w;
 function ajustarVista() {
   const T = PLANT[estado.plantilla];
   const vista = $('vista');
@@ -735,12 +800,268 @@ function ajustarVista() {
   const aw = vista.clientWidth - 48;
   const ah = apilado ? Math.min(window.innerHeight * 0.8, 900) : vista.clientHeight - 48 - $('medida').offsetHeight - 12;
   const s = Math.max(0.05, Math.min(aw / T.w, ah / T.h));
-  lienzo.style.width = Math.floor(T.w * s) + 'px';
-  lienzo.style.height = Math.floor(T.h * s) + 'px';
+  const cw = Math.floor(T.w * s), ch = Math.floor(T.h * s);
+  lienzo.style.width = cw + 'px'; lienzo.style.height = ch + 'px';
+  sobre.style.width = cw + 'px'; sobre.style.height = ch + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  sobre.width = Math.round(cw * dpr); sobre.height = Math.round(ch * dpr);
+  pintarSobre();
 }
 const rh = window.ResizeObserver ? new ResizeObserver(ajustarVista) : null;
 if (rh) rh.observe($('vista'));
 window.addEventListener('resize', ajustarVista);
+
+/* ---------- Cuadro de selección (solo en pantalla, nunca en la descarga) ---------- */
+const PX_ESQ = 11, PX_GIRO = 12, PX_DIST = 30;
+function esquinas(o) {
+  const g = info(o), L = g.l;
+  return [[L.x0, L.y0], [L.x1, L.y0], [L.x1, L.y1], [L.x0, L.y1]].map(([x, y]) => { const [rx, ry] = rot(x, y, o.giro); return [o.x + rx, o.y + ry]; });
+}
+function tiradorGiro(o) {
+  const L = info(o).l, s = escala();
+  const [rx, ry] = rot((L.x0 + L.x1) / 2, L.y0 - PX_DIST / s, o.giro);
+  return [o.x + rx, o.y + ry];
+}
+function pintarSobre() {
+  const ctx = sobre.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, sobre.width, sobre.height);
+  const o = listo ? selObj() : null;
+  if (!o) return;
+  const dpr = sobre.width / Math.max(1, sobre.clientWidth);
+  const k = escala() * dpr;
+  const P = esquinas(o).map(([x, y]) => [x * k, y * k]);
+  const L = info(o).l;
+  const [mx, my] = rot((L.x0 + L.x1) / 2, L.y0, o.giro);
+  const [hx, hy] = tiradorGiro(o);
+  ctx.strokeStyle = C.granate; ctx.lineWidth = 3 * dpr; ctx.lineJoin = 'round';
+  ctx.beginPath(); P.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo((o.x + mx) * k, (o.y + my) * k); ctx.lineTo(hx * k, hy * k); ctx.stroke();
+  ctx.fillStyle = C.crema;
+  ctx.beginPath(); ctx.arc(hx * k, hy * k, 7 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  P.forEach(([x, y]) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.giro * RAD);
+    const r = 6 * dpr; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r);
+    ctx.restore();
+  });
+}
+function ordenDib() {
+  const L = lista();
+  return L.filter((o) => o.capa !== 'delante').concat(L.filter((o) => o.capa === 'delante'));
+}
+function dentro(o, px, py) {
+  const L = info(o).l;
+  const [lx, ly] = rot(px - o.x, py - o.y, -o.giro);
+  return lx >= L.x0 && lx <= L.x1 && ly >= L.y0 && ly <= L.y1;
+}
+function aLienzo(e) {
+  const r = sobre.getBoundingClientRect(), T = PLANT[estado.plantilla];
+  return [(e.clientX - r.left) * T.w / r.width, (e.clientY - r.top) * T.h / r.height];
+}
+/* Qué hay bajo el puntero: tirador de giro, esquina, cuerpo de un producto o nada */
+function zona(px, py) {
+  const s = escala(), o = selObj();
+  if (o) {
+    const [hx, hy] = tiradorGiro(o);
+    if (Math.hypot(px - hx, py - hy) * s <= PX_GIRO) return { t: 'giro', o };
+    const E = esquinas(o);
+    for (let i = 0; i < 4; i++) if (Math.hypot(px - E[i][0], py - E[i][1]) * s <= PX_ESQ) return { t: 'esq', i, o };
+  }
+  const O = ordenDib();
+  for (let j = O.length - 1; j >= 0; j--) if (dentro(O[j], px, py)) return { t: 'cuerpo', o: O[j] };
+  return { t: 'vacio' };
+}
+function cursorEsq(i, giro) {
+  const base = [-135, -45, 45, 135][i];
+  let a = (((base + giro) % 180) + 180) % 180; // 0..180
+  if (a < 22.5 || a >= 157.5) return 'ew-resize';
+  if (a < 67.5) return 'nwse-resize';
+  if (a < 112.5) return 'ns-resize';
+  return 'nesw-resize';
+}
+let drag = null;
+function seleccionar(id) {
+  selId = id;
+  pintarSobre(); pintarProductos(); pintarBiblioteca();
+}
+sobre.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const [px, py] = aLienzo(e);
+  const z = zona(px, py);
+  if (z.t === 'vacio') { drag = null; seleccionar(null); return; }
+  if (z.o.id !== selId) seleccionar(z.o.id);
+  const o = z.o, o0 = Object.assign({}, o);
+  drag = { t: z.t, i: z.i, o, o0, start: [px, py] };
+  if (z.t === 'giro') {
+    const L = info(o0).l;
+    const [tx, ty] = rot((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2, o0.giro);
+    drag.tl = [(L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2];
+    drag.tc = [o0.x + tx, o0.y + ty];
+    drag.a0 = Math.atan2(py - drag.tc[1], px - drag.tc[0]);
+    sobre.style.cursor = 'grabbing';
+  } else if (z.t === 'esq') {
+    const g = info(o0).l, lc = [[g.x0, g.y0], [g.x1, g.y0], [g.x1, g.y1], [g.x0, g.y1]];
+    const op = lc[(z.i + 2) % 4];
+    const [fx, fy] = rot(op[0], op[1], o0.giro);
+    drag.F = [o0.x + fx, o0.y + fy];
+    drag.d0 = [lc[z.i][0] - op[0], lc[z.i][1] - op[1]];
+  }
+  try { sobre.setPointerCapture(e.pointerId); } catch (x) { /* nada */ }
+  e.preventDefault();
+});
+sobre.addEventListener('pointermove', (e) => {
+  const [px, py] = aLienzo(e);
+  if (!drag) {
+    const z = zona(px, py);
+    sobre.style.cursor = z.t === 'giro' ? 'grab' : z.t === 'esq' ? cursorEsq(z.i, z.o.giro) : z.t === 'cuerpo' ? 'move' : 'default';
+    return;
+  }
+  const { o, o0 } = drag, T = PLANT[estado.plantilla];
+  if (drag.t === 'cuerpo') {
+    o.x = Math.max(0, Math.min(T.w, o0.x + px - drag.start[0]));
+    o.y = Math.max(0, Math.min(T.h, o0.y + py - drag.start[1]));
+  } else if (drag.t === 'esq') {
+    const [ux, uy] = rot(px - drag.F[0], py - drag.F[1], -o0.giro);
+    const d = drag.d0;
+    let f = (ux * d[0] + uy * d[1]) / (d[0] * d[0] + d[1] * d[1]);
+    f = Math.max(30 / o0.ancho, Math.min(4000 / o0.ancho, f));
+    o.ancho = o0.ancho * f;
+    o.x = drag.F[0] + f * (o0.x - drag.F[0]);
+    o.y = drag.F[1] + f * (o0.y - drag.F[1]);
+  } else if (drag.t === 'giro') {
+    const a = Math.atan2(py - drag.tc[1], px - drag.tc[0]);
+    let g = o0.giro + (a - drag.a0) / RAD;
+    if (e.shiftKey) g = Math.round(g / 15) * 15;
+    g = ((g + 180) % 360 + 360) % 360 - 180;
+    o.giro = g;
+    const [rx, ry] = rot(drag.tl[0], drag.tl[1], g);
+    o.x = drag.tc[0] - rx; o.y = drag.tc[1] - ry;
+  }
+  pedir(); pintarSobre(); guardarLocal();
+});
+function finArrastre(e) {
+  if (!drag) return;
+  drag = null;
+  try { sobre.releasePointerCapture(e.pointerId); } catch (x) { /* nada */ }
+  sobre.style.cursor = 'default';
+}
+sobre.addEventListener('pointerup', finArrastre);
+sobre.addEventListener('pointercancel', finArrastre);
+
+/* ---------- Operaciones con productos ---------- */
+function anadirProducto(fotoId) {
+  const T = PLANT[estado.plantilla], [bx, by, bw, bh] = T.caja;
+  const o = { id: uid(), foto: fotoId, x: bx + bw / 2, y: by + bh / 2, ancho: Math.min(bw, bh) * 0.55, giro: 0, capa: 'detras' };
+  lista().push(o);
+  modoAnadir = false; $('msg-anadir').hidden = true;
+  guardarLocal(); pedir(); seleccionar(o.id);
+  return o;
+}
+function duplicarProducto(o) {
+  const T = PLANT[estado.plantilla];
+  const c = Object.assign({}, o, { id: uid(), x: Math.min(T.w, o.x + 30), y: Math.min(T.h, o.y + 30) });
+  lista().push(c);
+  guardarLocal(); pedir(); seleccionar(c.id);
+}
+function quitarProducto(o) {
+  const L = lista(), i = L.indexOf(o);
+  if (i >= 0) L.splice(i, 1);
+  if (selId === o.id) selId = null;
+  guardarLocal(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
+}
+function moverCapa(o, alFrente) {
+  const L = lista(), i = L.indexOf(o);
+  L.splice(i, 1);
+  if (alFrente) L.push(o); else L.unshift(o);
+  guardarLocal(); pedir(); pintarProductos();
+}
+const ROTS = [-6, 4, -2, 6, -5, 3, -4, 5];
+/* Reparte todos los productos por filas dentro de la caja de la plantilla */
+async function repartir() {
+  const L = lista();
+  if (!L.length) { aviso('No hay productos que repartir.'); return; }
+  L.forEach((o) => info(o));
+  await Promise.all(Array.from(cargando));
+  const [bx, by, bw, bh] = PLANT[estado.plantilla].caja;
+  const PASO = 0.92;
+  const inf = L.map((o) => { const g = info(o); return { o, asp: ((g.bb.x1 - g.bb.x0) * g.w) / ((g.bb.y1 - g.bb.y0) * g.h) }; });
+  const n = inf.length;
+  let best = null;
+  for (let r = 1; r <= n; r++) {
+    const filas = []; let i = 0;
+    for (let f = 0; f < r; f++) { const c = Math.floor(n / r) + (f < n % r ? 1 : 0); filas.push(inf.slice(i, i + c)); i += c; }
+    if (filas.some((f) => !f.length)) continue;
+    const H = Math.min(bh / (1 + (r - 1) * PASO), Math.min(...filas.map((f) => bw * 1.1 / f.reduce((s, x) => s + x.asp, 0))));
+    if (!best || H > best.H * 1.03) best = { H, filas, r };
+  }
+  const { H, filas, r } = best;
+  const pitch = H * PASO, total = H + (r - 1) * pitch, y0 = by + (bh - total) / 2;
+  let idx = 0;
+  filas.forEach((fila, fi) => {
+    const wi = fila.map((x) => H * x.asp), T = wi.reduce((s, x) => s + x, 0);
+    const sp = fila.length < 2 ? 0 : T > bw ? (bw - T) / (fila.length - 1) : -0.04 * H;
+    const gw = T + sp * (fila.length - 1);
+    let x = bx + (bw - gw) / 2;
+    fila.forEach((it, j) => {
+      const o = it.o, g0 = info(o), bb = g0.bb;
+      o.giro = ROTS[idx % ROTS.length]; idx++;
+      o.ancho = wi[j] / (bb.x1 - bb.x0);
+      const g = info(o);
+      const [rx, ry] = rot((g.l.x0 + g.l.x1) / 2, (g.l.y0 + g.l.y1) / 2, o.giro);
+      o.x = x + wi[j] / 2 - rx; o.y = y0 + H / 2 + fi * pitch - ry;
+      x += wi[j] + sp;
+    });
+  });
+  guardarLocal(); pedir(); pintarSobre();
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const o = selObj();
+  if (!o) return;
+  const paso = e.shiftKey ? 25 : 5;
+  const flechas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (flechas[e.key]) {
+    const T = PLANT[estado.plantilla];
+    o.x = Math.max(0, Math.min(T.w, o.x + flechas[e.key][0] * paso));
+    o.y = Math.max(0, Math.min(T.h, o.y + flechas[e.key][1] * paso));
+    guardarLocal(); pedir(); pintarSobre(); e.preventDefault();
+  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+    quitarProducto(o); e.preventDefault();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+    duplicarProducto(o); e.preventDefault();
+  } else if (e.key === 'Escape') {
+    seleccionar(null);
+  }
+});
+
+/* ---------- Panel de productos ---------- */
+function pintarProductos() {
+  const ul = $('lista-productos');
+  ul.innerHTML = '';
+  const L = lista();
+  if (!L.length) { ul.appendChild(el('li', { className: 'ayuda', texto: 'Esta pieza no tiene productos.' })); return; }
+  L.slice().reverse().forEach((o) => {
+    const li = el('li', { className: 'prod' + (o.id === selId ? ' sel' : '') });
+    const b = el('button', { type: 'button', className: 'sel-btn', id: 'prod-' + o.id }, [el('img', { alt: '', src: srcFoto(o.foto) || '' }), el('span', { texto: nombreFoto(o.foto) })]);
+    b.setAttribute('aria-pressed', String(o.id === selId));
+    b.addEventListener('click', () => seleccionar(o.id));
+    li.appendChild(b);
+    const a = el('div', { className: 'acciones' });
+    [['Delante', () => moverCapa(o, true)], ['Detrás', () => moverCapa(o, false)], ['Duplicar', () => duplicarProducto(o)], ['Quitar', () => quitarProducto(o)]].forEach(([t, fn]) => {
+      const bt = el('button', { type: 'button', className: 'btn-texto', texto: t });
+      bt.setAttribute('aria-label', t + ': ' + nombreFoto(o.foto));
+      bt.addEventListener('click', fn);
+      a.appendChild(bt);
+    });
+    const ck = el('input', { type: 'checkbox', id: 'capa-' + o.id });
+    ck.checked = o.capa === 'delante';
+    ck.addEventListener('change', () => { o.capa = ck.checked ? 'delante' : 'detras'; guardarLocal(); pedir(); });
+    a.appendChild(el('label', { className: 'capa', htmlFor: 'capa-' + o.id }, [ck, document.createTextNode('Delante del texto')]));
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+}
 
 /* ---------- Formulario ---------- */
 function el(tag, attrs, hijos) {
@@ -754,46 +1075,15 @@ function el(tag, attrs, hijos) {
   return e;
 }
 function cambio(id, valor) {
-  estado.valores[estado.plantilla][id] = valor;
+  vals()[id] = valor;
   guardarLocal();
   pedir();
-  pintarBiblioteca();
-}
-function opcionesFoto(sel, c, actual) {
-  sel.innerHTML = '';
-  if (c.opcional) sel.appendChild(el('option', { value: '', texto: 'Ninguna' }));
-  const g1 = el('optgroup', { label: 'De la marca' });
-  biblio.filter((f) => f.marca).forEach((f) => g1.appendChild(el('option', { value: f.id, texto: f.nombre })));
-  sel.appendChild(g1);
-  const sub = biblio.filter((f) => !f.marca);
-  if (sub.length) {
-    const g2 = el('optgroup', { label: 'Mis fotos' });
-    sub.forEach((f) => g2.appendChild(el('option', { value: f.id, texto: f.nombre })));
-    sel.appendChild(g2);
-  }
-  sel.value = actual || '';
-  if (sel.value !== (actual || '')) {
-    const nuevo = c.opcional ? '' : 'galleta_choco';
-    sel.value = nuevo;
-    estado.valores[estado.plantilla][c.id] = nuevo;
-  }
-}
-function refrescarMini(c) {
-  const b = document.getElementById('mini-' + c.id);
-  if (!b) return;
-  const v = estado.valores[estado.plantilla][c.id];
-  const src = srcFoto(v);
-  const im = b.querySelector('img');
-  if (src) { im.src = src; im.style.visibility = 'visible'; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; }
-  b.setAttribute('aria-pressed', String(estado.slotActivo === c.id));
 }
 function construirFormulario() {
-  const T = PLANT[estado.plantilla], v = estado.valores[estado.plantilla];
+  const T = PLANT[estado.plantilla], v = vals();
   const f = $('formulario');
   f.innerHTML = '';
   $('titulo-plantilla').textContent = T.nombre;
-  const fotos = T.campos.filter((c) => c.tipo === 'foto');
-  if (!fotos.some((c) => c.id === estado.slotActivo)) estado.slotActivo = fotos.length ? fotos[0].id : null;
   T.campos.forEach((c) => {
     const w = el('div', { className: 'campo' });
     const fid = 'campo-' + c.id;
@@ -808,16 +1098,6 @@ function construirFormulario() {
         cambio(c.id, inp.value);
       });
       w.appendChild(inp);
-    } else if (c.tipo === 'rango') {
-      const lab = el('label', { htmlFor: fid });
-      const sal = el('span', { id: 'valor-' + c.id });
-      lab.appendChild(document.createTextNode(c.etiqueta + ': ')); lab.appendChild(sal);
-      const inp = el('input', { id: fid, type: 'range', min: c.min, max: c.max, step: c.paso });
-      inp.value = v[c.id];
-      const pintar = () => { sal.textContent = inp.value + c.unidad; };
-      pintar();
-      inp.addEventListener('input', () => { pintar(); cambio(c.id, Number(inp.value)); });
-      w.appendChild(lab); w.appendChild(inp);
     } else if (c.tipo === 'opciones') {
       const fs = el('fieldset');
       fs.appendChild(el('legend', { texto: c.etiqueta }));
@@ -829,32 +1109,11 @@ function construirFormulario() {
         seg.appendChild(el('label', { className: 'op' }, [r, el('span', { texto: txt })]));
       });
       fs.appendChild(seg); w.appendChild(fs);
-    } else if (c.tipo === 'foto') {
-      w.appendChild(el('label', { htmlFor: fid, texto: c.etiqueta }));
-      const mini = el('button', { type: 'button', className: 'slot-mini', id: 'mini-' + c.id, title: 'Elegir esta foto desde «Mis fotos»' }, [el('img', { alt: '' })]);
-      mini.setAttribute('aria-label', c.etiqueta + ': elegir desde Mis fotos');
-      const sel = el('select', { id: fid });
-      opcionesFoto(sel, c, v[c.id]);
-      const act = () => { estado.slotActivo = c.id; fotos.forEach(refrescarMini); pintarBiblioteca(); };
-      mini.addEventListener('click', act);
-      sel.addEventListener('focus', act);
-      sel.addEventListener('change', () => { cambio(c.id, sel.value); refrescarMini(c); });
-      w.appendChild(el('div', { className: 'slot-fila' }, [mini, sel]));
     }
     if (c.ayuda) w.appendChild(el('p', { className: 'ayuda', texto: c.ayuda }));
     f.appendChild(w);
   });
-  if (fotos.length) {
-    f.appendChild(el('p', { className: 'ayuda', texto: 'Elige la foto aquí o pulsa una de «Mis fotos».' }));
-    fotos.forEach(refrescarMini);
-  }
-}
-function actualizarSelects() {
-  const T = PLANT[estado.plantilla];
-  T.campos.filter((c) => c.tipo === 'foto').forEach((c) => {
-    const sel = document.getElementById('campo-' + c.id);
-    if (sel) { opcionesFoto(sel, c, estado.valores[estado.plantilla][c.id]); refrescarMini(c); }
-  });
+  pintarProductos();
 }
 
 /* ---------- Barra lateral ---------- */
@@ -874,6 +1133,7 @@ function marcarBarra() {
 function elegirPlantilla(id) {
   estado.plantilla = id;
   estado.disenoActual = null;
+  selId = null; modoAnadir = false; $('msg-anadir').hidden = true;
   cerrarGuardar();
   marcarBarra();
   construirFormulario();
@@ -883,20 +1143,23 @@ function elegirPlantilla(id) {
   guardarLocal();
   pedir();
 }
+/* Clic en una foto de la biblioteca: sustituye el producto seleccionado, o añade uno nuevo */
+function usarFoto(f) {
+  const o = selObj();
+  if (o && !modoAnadir) {
+    o.foto = f.id;
+    guardarLocal(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
+  } else {
+    anadirProducto(f.id);
+  }
+}
 function miniatura(f) {
-  const act = estado.slotActivo ? estado.valores[estado.plantilla][estado.slotActivo] : null;
+  const o = selObj();
   const d = el('div', { className: 'miniatura' });
   const b = el('button', { type: 'button', className: 'elegir', title: f.nombre }, [el('img', { alt: f.nombre, src: f.src })]);
   b.setAttribute('aria-label', f.nombre);
-  b.setAttribute('aria-pressed', String(act === f.id));
-  b.addEventListener('click', () => {
-    if (!estado.slotActivo) { aviso('Esta plantilla no lleva fotos.'); return; }
-    const sel = document.getElementById('campo-' + estado.slotActivo);
-    cambio(estado.slotActivo, f.id);
-    if (sel) sel.value = f.id;
-    const c = PLANT[estado.plantilla].campos.find((x) => x.id === estado.slotActivo);
-    refrescarMini(c);
-  });
+  b.setAttribute('aria-pressed', String(!!o && o.foto === f.id));
+  b.addEventListener('click', () => usarFoto(f));
   d.appendChild(b);
   if (!f.marca && caps.assets && caps.db) {
     const x = el('button', { type: 'button', className: 'borrar', texto: '×', title: 'Borrar foto' });
@@ -967,7 +1230,7 @@ function cerrarGuardar() { $('guardar-caja').hidden = true; }
 async function guardarDiseno() {
   const nombre = $('nombre-diseno').value.trim();
   if (!nombre) { aviso('Ponle un nombre al diseño.'); $('nombre-diseno').focus(); return; }
-  const datos = { plantilla: estado.plantilla, campos: JSON.parse(JSON.stringify(estado.valores[estado.plantilla])), nombre, actualizado: Date.now() };
+  const datos = { plantilla: estado.plantilla, campos: JSON.parse(JSON.stringify(vals())), nombre, actualizado: Date.now() };
   try {
     const actual = estado.disenoActual ? disenos.find((x) => x.id === estado.disenoActual) : null;
     if (actual && actual.nombre === nombre && actual.plantilla === estado.plantilla) {
@@ -982,8 +1245,7 @@ async function guardarDiseno() {
 }
 function abrirDiseno(d) {
   if (!PLANT[d.plantilla]) return;
-  estado.plantilla = d.plantilla;
-  estado.valores[d.plantilla] = Object.assign(porDefecto(d.plantilla), d.campos || {});
+  estado.valores[d.plantilla] = Object.assign(porDefecto(d.plantilla), migrar(d.plantilla, d.campos || {}));
   elegirPlantilla(d.plantilla);
   estado.disenoActual = d.id;
   aviso('Abierto: ' + (d.nombre || 'diseño'));
@@ -1010,12 +1272,8 @@ async function subirFotos(files) {
       const nombre = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Foto';
       const ref = await caps.db.collection('fotos').add({ assetId: r.id, nombre, creado: Date.now() });
       if (!subidas.some((x) => x.assetId === r.id)) subidas = subidas.concat([{ docId: ref.id, assetId: r.id, nombre, creado: Date.now() }]);
-      reconstruirBiblio(); actualizarSelects(); pintarBiblioteca();
-      if (estado.slotActivo) {
-        const sel = document.getElementById('campo-' + estado.slotActivo);
-        cambio(estado.slotActivo, r.id);
-        if (sel) sel.value = r.id;
-      }
+      reconstruirBiblio(); pintarBiblioteca();
+      usarFoto({ id: r.id });
       aviso('Foto subida.');
     } catch (e) { aviso(errTexto(e, 'No se ha podido subir la foto.')); }
   }
@@ -1040,12 +1298,13 @@ async function descargar() {
     cv.width = T.w * T.m; cv.height = T.h * T.m;
     const ctx = cv.getContext('2d');
     for (let i = 0; i < 4; i++) {
-      render(ctx, estado.plantilla, estado.valores[estado.plantilla], T.m);
+      render(ctx, estado.plantilla, vals(), T.m);
       if (!faltan) break;
       await Promise.all(Array.from(cargando));
     }
     const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
     if (!blob) throw { code: 'bad_request' };
+    if (window.__estudioPrueba) window.__estudioPrueba.exportado = cv.toDataURL('image/png');
     await caps.dl.save({ filename: 'el-yopal-' + estado.plantilla + '.png', data: blob });
     aviso('Descargado.');
   } catch (e) {
@@ -1088,15 +1347,25 @@ async function iniciar() {
   });
   $('btn-restablecer').addEventListener('click', () => {
     estado.valores[estado.plantilla] = porDefecto(estado.plantilla);
-    estado.disenoActual = null;
-    construirFormulario(); pintarBiblioteca(); guardarLocal(); pedir();
+    estado.disenoActual = null; selId = null;
+    construirFormulario(); pintarBiblioteca(); guardarLocal(); pedir(); pintarSobre();
     aviso('Plantilla restablecida.');
   });
+  $('btn-anadir').addEventListener('click', () => {
+    modoAnadir = true;
+    $('msg-anadir').hidden = false;
+    const sec = $('sec-fotos');
+    sec.scrollIntoView({ block: 'nearest' });
+    const b = document.querySelector('#fotos-marca button.elegir');
+    if (b) b.focus();
+  });
+  $('btn-repartir').addEventListener('click', repartir);
   $('btn-descargar').addEventListener('click', descargar);
   $('btn-subir').addEventListener('click', () => $('archivo-foto').click());
   $('archivo-foto').addEventListener('change', (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (fl.length) subirFotos(fl); });
   $('foto-borrar-si').addEventListener('click', borrarFoto);
   $('foto-borrar-no').addEventListener('click', () => { fotoPorBorrar = null; pintarBiblioteca(); });
+  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY };
 
   await cargarFuentes();
   listo = true;
@@ -1116,7 +1385,7 @@ async function iniciar() {
   if (caps.db) {
     caps.db.collection('fotos').onSnapshot((snap) => {
       subidas = snap.docs.map((d) => Object.assign({ docId: d.id }, d.data())).filter((x) => x.assetId).sort((a, b) => (a.creado || 0) - (b.creado || 0));
-      reconstruirBiblio(); actualizarSelects(); pintarBiblioteca(); pedir();
+      reconstruirBiblio(); pintarBiblioteca(); pintarProductos(); pedir();
     }, () => { /* sin biblioteca compartida: solo las fotos de la marca */ });
     caps.db.collection('disenos').onSnapshot((snap) => {
       disenos = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0));
