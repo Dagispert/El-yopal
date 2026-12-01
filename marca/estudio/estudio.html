@@ -146,6 +146,11 @@
   .fila-h { display: grid; grid-template-columns: 1fr 1fr 34px; gap: 6px; margin-bottom: 6px; }
   .fila-h input { min-width: 0; }
   .fila-h button { border: 2px solid var(--granate); background: #fff; color: var(--granate); border-radius: 8px; font-weight: 800; }
+  .btn[aria-pressed="true"] { background: var(--granate); color: var(--crema); }
+  .tam-fila { display: grid; grid-template-columns: 1fr 38px 1fr; gap: 6px; align-items: end; margin-bottom: 8px; }
+  .tam-fila label { font-size: 13px; }
+  .tam-fila input { width: 100%; font: inherit; font-size: 16px; border: 2px solid var(--borde-campo); border-radius: 8px; padding: 6px 8px; }
+  .tam-fila button { height: 38px; border: 2px solid var(--granate); background: #fff; color: var(--granate); border-radius: 8px; font-weight: 800; font-size: 18px; }
   .chk { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; margin: 2px 0; }
   .chk input { width: 18px; height: 18px; accent-color: var(--granate); }
   @media (max-width: 899px) {
@@ -272,6 +277,7 @@
         <button type="button" class="btn btn-primario" id="btn-descargar">Descargar PNG</button>
         <button type="button" class="btn" id="btn-descargar-svg">Descargar SVG</button>
       </div>
+      <p class="ayuda" id="nota-ppp" hidden style="margin:0"></p>
       <button type="button" class="btn" id="btn-pdf" hidden>PDF de imprenta</button>
       <p id="nota-illustrator">Para editarlo en Illustrator instala Sansita, Figtree y Caveat Brush (gratis en Google Fonts).</p>
       <div id="bloque-tres" hidden>
@@ -933,14 +939,74 @@ function textosCarta(ctx, v) {
   });
 }
 
-/* ---------- Expositor exterior 60 × 100 cm (lienzo 1200 × 2000) ---------- */
-const EXP_CAJA = { estrella: [100, 640, 1000, 880], oferta: [100, 920, 1000, 690] };
+/* ---------- Expositor exterior: tamaño libre en cm y composición adaptable ---------- */
 const DEFX = { estrella: { banda: 'café · galletas · kiosco', nota: '¡recién horneada!' }, oferta: { banda: 'bebida + snack + dulce', nota: '...a elegir' }, lista: { banda: 'café recién hecho · galletas artesanas' } };
-const cajaExp = (v) => (v && v.diseno === 'oferta' ? EXP_CAJA.oferta : EXP_CAJA.estrella);
 const conIds = (L) => L.map((o) => Object.assign({ id: uid() }, o));
+const numCm = (x, d) => { const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) && n > 0 ? n : d; };
+const fmtCm = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+/* Geometría: lado largo 2000 px; márgenes de 30 mm reales; todo en función del lado corto y del área */
+function geoExp(v, dis) {
+  dis = dis || v.diseno;
+  const a = Math.max(20, Math.min(300, numCm(v.ancho, 60))), h = Math.max(20, Math.min(300, numCm(v.alto, 100)));
+  const W = a >= h ? 2000 : Math.round(2000 * a / h), H = a >= h ? Math.round(2000 * h / a) : 2000;
+  const ppc = 2000 / Math.max(a, h), mg = 3 * ppc, s = Math.min(W, H), q = s / 1200, ratio = H / W;
+  const modo = ratio >= 1.15 ? 'v' : ratio >= 0.85 ? 'c' : 'h';
+  const g = { a, h, W, H, ppc, mg, s, q, ratio, modo, dis };
+  if (dis === 'estrella') {
+    if (modo !== 'h') {
+      const bandH = 0.14 * H, bandY = H - bandH, r0 = 64 * q, rotBase = mg + 1.35 * r0, nameTop = rotBase + 0.9 * r0;
+      const d = Math.min(0.30 * W, 0.2 * H), zone = [mg, 0.34 * H, W - 2 * mg, bandY - 0.04 * H - 0.34 * H];
+      Object.assign(g, { bandH, bandY, r0, rotBase, rotX: W / 2, rotAlign: 'center', rotMaxW: W - 2 * mg, nameX: W / 2, nameAlign: 'center', nameTop, nameMaxW: W - 2 * mg,
+        nameMaxH: 0.36 * H - nameTop, nameMax: 0.22 * W, d, cx: W - mg - 0.62 * d, cy: zone[1] + 0.65 * d, zone,
+        notaX: mg + 0.025 * W, notaBase: bandY - 0.06 * H, notaMaxW: 0.6 * W, notaMax: 0.083 * W });
+    } else {
+      const bandH = 0.2 * H, bandY = H - bandH, colW = 0.44 * W - mg, r0 = 64 * q, rotBase = mg + 1.2 * r0;
+      const d = Math.min(0.44 * (bandY - 2 * mg), 0.36 * colW), cx = mg + 0.56 * d, cy = bandY - 0.03 * H - 0.56 * d, nameTop = rotBase + 0.7 * r0;
+      Object.assign(g, { bandH, bandY, r0, rotBase, rotX: mg, rotAlign: 'left', rotMaxW: colW, nameX: mg, nameAlign: 'left', nameTop, nameMaxW: colW,
+        nameMaxH: cy - 0.56 * d - 0.02 * H - nameTop, nameMax: 0.24 * colW, d, cx, cy, zone: [0.46 * W, mg, W - mg - 0.46 * W, bandY - 0.03 * H - mg],
+        notaX: cx + 0.62 * d + 0.02 * W, notaBase: cy + 0.1 * d, notaMaxW: mg + colW - (cx + 0.62 * d + 0.02 * W), notaMax: 0.07 * colW });
+    }
+    g.logoH = 0.46 * g.bandH; g.logoX = mg + 0.008 * W; g.textoRight = W - mg - 0.008 * W; g.textoCy = g.bandY + g.bandH / 2;
+    g.textoMax = Math.min(0.04 * W, 0.34 * g.bandH); g.textoMaxW = W * 0.5;
+  } else if (dis === 'oferta') {
+    if (modo !== 'h') {
+      const stripH = 0.14 * H, blockBottom = H - stripH, blockTop = 0.44 * H, S = Math.min(0.217 * W, 0.13 * H), x = mg + 0.0167 * W, top = 0.15 * H;
+      Object.assign(g, { stripH, blockBottom, blockTop, blockX: mg, blockW: W - 2 * mg, blockR: 0.075 * s, S, solX: W - mg - S, solY: mg + 0.025 * H,
+        rotX: x, rotBase: 0.08 * H, rotMaxW: W - 2 * mg - S - 0.03 * W, rotMax: 46 * q, tx: x, top, w1: W - x - S - 0.05 * W, w2: W - x - mg,
+        tMax: Math.min(0.25 * W, (blockTop - top - 0.03 * H) / 1.8), notaCx: W - mg - 0.1 * W, notaCy: top + 0.1 * H, notaMaxW: 0.2 * W, notaMax: 0.067 * W,
+        textCy: blockBottom - 0.03 * H, textMax: 0.047 * W, textMaxW: W - 2 * mg - 0.1 * W,
+        zone: [mg + 0.033 * W, blockTop + 0.02 * H, W - 2 * mg - 0.066 * W, blockBottom - 0.055 * H - (blockTop + 0.02 * H)] });
+    } else {
+      const stripH = 0.18 * H, blockBottom = H - stripH, colW = 0.42 * W - mg, S = Math.min(0.28 * H, 0.3 * colW), bx = 0.46 * W, rotBase = mg + 0.9 * 46 * q;
+      Object.assign(g, { stripH, blockBottom, blockTop: mg, blockX: bx, blockW: W - mg - bx, blockR: 0.075 * s, S, solX: mg, solY: blockBottom - 0.01 * H - S,
+        rotX: mg, rotBase, rotMaxW: colW, rotMax: 46 * q, tx: mg, top: rotBase + 0.5 * 46 * q, w1: colW, w2: colW,
+        tMax: 0.24 * colW, notaCx: mg + S + 0.03 * W + 0.5 * (colW - S - 0.03 * W), notaCy: blockBottom - 0.01 * H - S / 2, notaMaxW: colW - S - 0.03 * W, notaMax: Math.min(0.4 * S, 0.08 * W),
+        textCy: blockBottom - 0.03 * H, textMax: 0.047 * 1200 * (s / 1200), textMaxW: W - mg - bx - 0.06 * s,
+        zone: [bx + 0.03 * s, mg + 0.02 * s, W - mg - bx - 0.06 * s, blockBottom - 0.055 * s - mg - 0.02 * s] });
+      g.tBottom = g.solY - 0.02 * H;
+    }
+    g.logoH = 0.46 * g.stripH * (modo === 'h' ? 1.2 : 1); g.logoCy = g.blockBottom + g.stripH / 2; g.logoLeft = ratio < 0.56;
+  } else {
+    const bandH = (modo === 'h' ? 0.17 : 0.08) * H, bandY = H - bandH;
+    const hdr = modo === 'h' ? { y: mg, h: 0.2 * H } : null;
+    const y0 = modo === 'h' ? mg + 0.22 * H : 0.26 * H, y1 = bandY - 0.03 * H;
+    const n = Math.max(1, (v.filas || []).length), cap = (modo === 'h' ? 0.35 : 0.19) * H, gap = 0.03 * W;
+    let best = null;
+    [1, 2].forEach((cols) => {
+      if (cols === 2 && n < 2) return;
+      const per = Math.ceil(n / cols), rowH = Math.min(cap, (y1 - y0) / per), cellW = (W - 2 * mg - (cols - 1) * gap) / cols;
+      const inline = cellW >= 2.4 * rowH, score = rowH * (inline ? 1 : 0.85);
+      if (!best || score > best.score * 1.05) best = { cols, per, rowH, cellW, inline, score };
+    });
+    Object.assign(g, { bandH, bandY, hdr, y0, y1, gap, rows: best, textoMax: Math.min(0.038 * W, 0.34 * bandH) });
+  }
+  return g;
+}
+const cajaExp = (v, dis) => geoExp(v, dis).zone || [0, 0, 1, 1];
 function fotosExp(dis, v) {
-  if (dis === 'estrella') return conIds([caja('galleta_choco', 150, 660, 900, 860, -6, 'detras')]);
-  if (dis === 'oferta') return conIds(layoutOferta((v && v.oferta) || 'combo', EXP_CAJA.oferta));
+  const z = cajaExp(v, dis);
+  if (dis === 'estrella') return conIds([caja('galleta_choco', z[0], z[1], z[2], z[3], -6, 'detras')]);
+  if (dis === 'oferta') return conIds(layoutOferta(v.oferta || 'combo', z));
   return [];
 }
 function cambiarDisenoExp(v, val) {
@@ -953,6 +1019,28 @@ function cambiarDisenoExp(v, val) {
   const dp = DEFX[prev] || {}, dn = DEFX[val] || {};
   Object.keys(dp).forEach((k) => { if (v[k] === dp[k] && dn[k] !== undefined) v[k] = dn[k]; });
   v.manual = false;
+}
+/* Nuevo tamaño: reparte los productos si no se movieron; si se movieron, los conserva en coordenadas relativas a la zona */
+async function cambiarTamanoExp(v, a, h) {
+  a = Math.max(20, Math.min(300, a)); h = Math.max(20, Math.min(300, h));
+  const old = { ancho: v.ancho, alto: v.alto, oferta: v.oferta }, os = geoExp(v).s;
+  const mapea = (L, dis) => {
+    const oc = cajaExp(Object.assign({}, old, { diseno: dis }), dis), nc = cajaExp({ ancho: a, alto: h, oferta: v.oferta }, dis), ns = geoExp({ ancho: a, alto: h }, dis).s;
+    L.forEach((o) => { o.x = nc[0] + (o.x - oc[0]) / oc[2] * nc[2]; o.y = nc[1] + (o.y - oc[1]) / oc[3] * nc[3]; o.ancho *= ns / os; });
+  };
+  v.guardado = v.guardado || {};
+  Object.keys(v.guardado).forEach((dis) => { if (dis !== v.diseno && v.guardado[dis]) mapea(v.guardado[dis], dis); });
+  const manualAntes = v.manual;
+  v.ancho = a; v.alto = h;
+  if (v.diseno !== 'lista' && v.fotos.length) {
+    if (!manualAntes) await repartirLista(v.fotos, cajaExp(v));
+    else mapea(v.fotos, v.diseno);
+  }
+}
+function pxExpositor(v) {
+  const g = geoExp(v), largo = Math.max(g.a, g.h), ppp = Math.min(150, 9000 / (largo / 2.54));
+  const px = (cm) => Math.round(cm / 2.54 * ppp);
+  return { ppp, w: g.a >= g.h ? px(largo) : px(g.a), h: g.a >= g.h ? px(g.h) : px(largo) };
 }
 function resolverFila(r) {
   const c = Object.assign({}, r);
@@ -967,77 +1055,100 @@ function fotoFija(ctx, id, x, y, w, h, n) {
   dibObj(ctx, o, true, n);
 }
 function fondoExp(ctx, v) {
-  const dis = v.diseno, W = 1200, H = 2000;
+  const g = geoExp(v), dis = v.diseno;
   ctx.fillStyle = dis === 'oferta' ? C.granate : dis === 'lista' ? C.crema : C.sol;
-  ctx.fillRect(-sangrado, -sangrado, W + 2 * sangrado, H + 2 * sangrado);
-  if (dis === 'oferta') { ctx.fillStyle = C.crema; rrect(ctx, 60, 880, 1080, 840, 90); ctx.fill(); }
+  ctx.fillRect(-sangrado, -sangrado, g.W + 2 * sangrado, g.H + 2 * sangrado);
+  if (dis === 'oferta') { ctx.fillStyle = C.crema; rrect(ctx, g.blockX, g.blockTop, g.blockW, g.blockBottom - g.blockTop, g.blockR); ctx.fill(); }
 }
 function textosExp(ctx, v) {
-  const dis = v.diseno, W = 1200, H = 2000, sg = sangrado;
+  const g = geoExp(v), dis = v.diseno, { W, H, mg, q, modo } = g, sg = sangrado;
   if (dis === 'estrella') {
     const rt = rotulo(v.antetitulo || '');
-    const sr = ajustar(ctx, rt, (z) => FT(700, z), 1000, 64, 28, 0.08);
-    G(ctx, 'rotulo', () => texto(ctx, rt, 600, 150, { font: FT(700, sr), color: C.hondo, align: 'center', ls: 0.08 * sr, maxW: 1000 }));
-    const r = envolver(ctx, v.nombre, FD, { maxW: 1080, maxLines: 2, max: 260, min: 90, lh: 0.9 });
-    G(ctx, 'titular', () => lineas(ctx, r, FD, 600, 210, 0.9, { color: C.granate, align: 'center', maxW: 1080 }));
+    const sr = ajustar(ctx, rt, (z) => FT(700, z), g.rotMaxW, g.r0, 16, 0.08);
+    G(ctx, 'rotulo', () => texto(ctx, rt, g.rotX, g.rotBase, { font: FT(700, sr), color: C.hondo, align: g.rotAlign, ls: 0.08 * sr, maxW: g.rotMaxW }));
+    const r = envolver(ctx, v.nombre, FD, { maxW: g.nameMaxW, maxLines: modo === 'h' ? 3 : 2, max: g.nameMax, min: 40, lh: 0.9, maxH: Math.max(g.nameMaxH, 80) });
+    G(ctx, 'titular', () => lineas(ctx, r, FD, g.nameX, g.nameTop, 0.9, { color: C.granate, align: g.nameAlign, maxW: g.nameMaxW }));
     const precio = normPrecio(v.precio);
-    if (precio) pegatinaPrecio(ctx, 930, 885, 360, -8, precio, 140, rotulo(v.textoPrecio), { fill: C.granate, borde: C.hondo, tinta: C.crema, bw: 10, sh: [10, 12], subSize: 44 });
-    if (v.nota) {
-      const sn = ajustar(ctx, v.nota, FM, 720, 100, 44, 0), mn = metricas(ctx, FM(sn));
-      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 720);
-      G(ctx, 'nota', () => girar(ctx, 90 + w / 2, 1590, -6, () => texto(ctx, v.nota, 90, 1590 - mn.h / 2 + mn.fa, { font: FM(sn), color: C.granate, maxW: 720 })));
+    if (precio) pegatinaPrecio(ctx, g.cx, g.cy, g.d, -8, precio, g.d * 0.39, rotulo(v.textoPrecio), { fill: C.granate, borde: C.hondo, tinta: C.crema, bw: g.d * 0.028, sh: [g.d * 0.028, g.d * 0.033], subSize: g.d * 0.12 });
+    if (v.nota && g.notaMaxW > 60) {
+      const sn = ajustar(ctx, v.nota, FM, g.notaMaxW, g.notaMax, 20, 0), mn = metricas(ctx, FM(sn));
+      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), g.notaMaxW);
+      G(ctx, 'nota', () => girar(ctx, g.notaX + w / 2, g.notaBase - mn.fa + mn.h / 2, -6, () => texto(ctx, v.nota, g.notaX, g.notaBase, { font: FM(sn), color: C.granate, maxW: g.notaMaxW })));
     }
-    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, 1720, W + 2 * sg, 280 + sg); });
-    const lw = logoIzq(ctx, 'logo_crema', 70, 1795, 130);
-    const b = String(v.banda || ''), maxB = 1130 - (70 + lw) - 40;
-    const sb = ajustar(ctx, b, (z) => FT(700, z), maxB, 48, 24, 0.08), mb = metricas(ctx, FT(700, sb));
-    G(ctx, 'texto-banda', () => texto(ctx, b, 1130, 1860 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: maxB }));
+    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, g.bandY, W + 2 * sg, g.bandH + sg); });
+    const lw = logoIzq(ctx, 'logo_crema', g.logoX, g.textoCy - g.logoH / 2, g.logoH);
+    const b = String(v.banda || ''), maxB = g.textoRight - (g.logoX + lw) - 0.03 * W;
+    const sb = ajustar(ctx, b, (z) => FT(700, z), maxB, g.textoMax, 14, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, g.textoRight, g.textoCy - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: maxB }));
   } else if (dis === 'oferta') {
     const rt = 'COMBÍNALOS COMO QUIERAS';
-    const sr = ajustar(ctx, rt, (z) => FT(700, z), 760, 46, 22, 0.1);
-    G(ctx, 'rotulo', () => texto(ctx, rt, 80, 160, { font: FT(700, sr), color: C.crema, ls: 0.1 * sr, maxW: 760 }));
+    const sr = ajustar(ctx, rt, (z) => FT(700, z), g.rotMaxW, g.rotMax, 14, 0.1);
+    G(ctx, 'rotulo', () => texto(ctx, rt, g.rotX, g.rotBase, { font: FT(700, sr), color: C.crema, ls: 0.1 * sr, maxW: g.rotMaxW }));
     const sol = img(ASSETS.solete_feliz);
-    if (sol) G(ctx, 'solete', () => ctx.drawImage(sol, 880, 110, 260, 260));
+    if (sol) G(ctx, 'solete', () => ctx.drawImage(sol, g.solX, g.solY, g.S, g.S));
     const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
-    const s = Math.min(ajustar(ctx, l1, FD, 780, 300, 100, 0), ajustar(ctx, l2, FD, 1040, 300, 100, 0)), lh = 0.9 * s, m = metricas(ctx, FD(s));
+    const bottom = modo === 'h' ? g.tBottom : g.blockTop - 0.03 * H;
+    const smax = Math.min(g.tMax, (bottom - g.top) / 1.8);
+    const s = Math.min(ajustar(ctx, l1, FD, g.w1, smax, 40, 0), ajustar(ctx, l2, FD, g.w2, smax, 40, 0)), lh = 0.9 * s, m = metricas(ctx, FD(s));
     G(ctx, 'titular', () => {
-      texto(ctx, l1, 80, baseCss(300, lh, m), { font: FD(s), color: C.crema, maxW: 780 });
-      texto(ctx, l2, 80, baseCss(300 + lh, lh, m), { font: FD(s), color: C.sol, maxW: 1040 });
+      texto(ctx, l1, g.tx, baseCss(g.top, lh, m), { font: FD(s), color: C.crema, maxW: g.w1 });
+      texto(ctx, l2, g.tx, baseCss(g.top + lh, lh, m), { font: FD(s), color: C.sol, maxW: g.w2 });
     });
-    if (v.nota) {
-      const sn = ajustar(ctx, v.nota, FM, 240, 80, 30, 0), mn = metricas(ctx, FM(sn));
-      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 240);
-      G(ctx, 'nota', () => girar(ctx, 1005, 500, 12, () => texto(ctx, v.nota, 1005 - w / 2, 500 - mn.h / 2 + mn.fa, { font: FM(sn), color: C.sol, maxW: 240 })));
+    if (v.nota && g.notaMaxW > 60) {
+      const sn = ajustar(ctx, v.nota, FM, g.notaMaxW, g.notaMax, 20, 0), mn = metricas(ctx, FM(sn));
+      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), g.notaMaxW);
+      const ncx = modo === 'h' ? g.notaCx : W - mg - w / 2 - 0.02 * W;
+      const ncy = modo === 'h' ? g.notaCy : Math.min(g.top + 1.8 * s + mn.h * 0.75, g.blockTop - mn.h * 1.0);
+      G(ctx, 'nota', () => girar(ctx, ncx, ncy, 12, () => texto(ctx, v.nota, ncx - w / 2, ncy - mn.h / 2 + mn.fa, { font: FM(sn), color: C.sol, maxW: g.notaMaxW })));
     }
-    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), 960, 56, 26, 0.08), mb = metricas(ctx, FT(700, sb));
-    G(ctx, 'texto-banda', () => texto(ctx, b, 600, 1660 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.granate, align: 'center', ls: 0.08 * sb, maxW: 960 }));
-    const im = img(ASSETS.logo_crema), lw = im ? 130 * im.naturalWidth / im.naturalHeight : 255;
-    logo(ctx, 'logo_crema', 600 + lw / 2, 1785, 130);
+    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), g.textMaxW, g.textMax, 16, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, g.blockX + g.blockW / 2, g.textCy - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.granate, align: 'center', ls: 0.08 * sb, maxW: g.textMaxW }));
+    const im = img(ASSETS.logo_crema), lw = im ? g.logoH * im.naturalWidth / im.naturalHeight : g.logoH * 1.96;
+    if (g.logoLeft) logoIzq(ctx, 'logo_crema', mg, g.logoCy - g.logoH / 2, g.logoH); else logo(ctx, 'logo_crema', W / 2 + lw / 2, g.logoCy - g.logoH / 2, g.logoH);
   } else {
-    const lw = 294;
-    logoIzq(ctx, 'logo_granate', 600 - lw / 2, 100, 150);
     const t = v.titulo || '';
-    const ts = ajustar(ctx, t, FD, 1040, 150, 60, 0), tm = metricas(ctx, FD(ts));
-    G(ctx, 'titular', () => texto(ctx, t, 600, baseCss(300, 0.9 * ts, tm), { font: FD(ts), color: C.granate, align: 'center', maxW: 1040 }));
-    const filas = (v.filas || []).slice(0, 4), n = filas.length;
-    const y0 = 520, rowH = Math.min(380, 1130 / Math.max(n, 1));
+    let lwid;
+    if (modo !== 'h') {
+      const lh0 = Math.min(0.075 * H, 0.3 * W), ly = mg + 0.02 * H;
+      const im = img(ASSETS.logo_granate); lwid = im ? lh0 * im.naturalWidth / im.naturalHeight : lh0 * 1.96;
+      logoIzq(ctx, 'logo_granate', W / 2 - lwid / 2, ly, lh0);
+      const ts = ajustar(ctx, t, FD, W - 2 * mg, Math.min(0.125 * W, 0.075 * H), 30, 0), tm = metricas(ctx, FD(ts));
+      G(ctx, 'titular', () => texto(ctx, t, W / 2, baseCss(ly + lh0 + 0.025 * H, 0.9 * ts, tm), { font: FD(ts), color: C.granate, align: 'center', maxW: W - 2 * mg }));
+    } else {
+      const lh0 = g.hdr.h * 0.8;
+      const im = img(ASSETS.logo_granate); lwid = im ? lh0 * im.naturalWidth / im.naturalHeight : lh0 * 1.96;
+      logoIzq(ctx, 'logo_granate', mg, g.hdr.y + (g.hdr.h - lh0) / 2, lh0);
+      const x = mg + lwid + 0.04 * W, ts = ajustar(ctx, t, FD, W - mg - x, 0.13 * H, 30, 0), tm = metricas(ctx, FD(ts));
+      G(ctx, 'titular', () => texto(ctx, t, x, baseCss(g.hdr.y + (g.hdr.h - 0.9 * ts) / 2, 0.9 * ts, tm), { font: FD(ts), color: C.granate, maxW: W - mg - x }));
+    }
+    const filas = (v.filas || []).slice(0, 4), R = g.rows;
     filas.forEach((r0, i) => {
-      const r = resolverFila(r0), top = y0 + i * rowH;
+      const r = resolverFila(r0), col = Math.floor(i / R.per), fila = i % R.per;
+      const cx0 = mg + col * (R.cellW + g.gap), top = g.y0 + fila * R.rowH;
       G(ctx, 'fila-' + (i + 1), () => {
-        if (i > 0) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = C.granate; ctx.fillRect(70, top - 1.5, 1060, 3); ctx.restore(); }
-        const ph = rowH * 0.86, px = 70;
-        fotoFija(ctx, r.foto, px, top + (rowH - ph) / 2, ph, ph, i + 1);
-        const d = Math.min(rowH * 0.7, 250), cx = 1140 - d / 2 - 14, cy = top + rowH / 2;
-        const precio = normPrecio(r.precio || '');
-        if (precio) pegatinaPrecio(ctx, cx, cy, d, -6, precio, d * 0.46, '', { bw: 8 });
-        const nx = px + ph + 30, maxW = (precio ? cx - d / 2 - 40 : 1130) - nx;
-        const rn = envolver(ctx, r.nombre, FD, { maxW, maxLines: 2, max: rowH * 0.36, min: 36, lh: 0.95 });
-        lineas(ctx, rn, FD, nx, cy - rn.lines.length * rn.size * 0.95 / 2, 0.95, { color: C.granate, maxW });
+        if (fila > 0) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = C.granate; ctx.fillRect(cx0, top - 1.5, R.cellW, 3); ctx.restore(); }
+        const ph = Math.min(R.rowH * 0.86, R.cellW * (R.inline ? 0.3 : 0.4)), py = top + (R.rowH - ph) / 2;
+        fotoFija(ctx, r.foto, cx0, py, ph, ph, i + 1);
+        const precio = normPrecio(r.precio || ''), nx = cx0 + ph + 0.03 * R.cellW, cy = top + R.rowH / 2;
+        if (R.inline) {
+          const d = Math.min(R.rowH * 0.7, 250 * q * 1.0, R.cellW * 0.28);
+          const cxs = cx0 + R.cellW - d / 2 - 14 * q;
+          if (precio) pegatinaPrecio(ctx, cxs, cy, d, -6, precio, d * 0.46, '', { bw: Math.max(4, d * 0.032) });
+          const maxW = (precio ? cxs - d / 2 - 40 * q : cx0 + R.cellW) - nx;
+          const rn = envolver(ctx, r.nombre, FD, { maxW, maxLines: 2, max: R.rowH * 0.36, min: 20, lh: 0.95 });
+          lineas(ctx, rn, FD, nx, cy - rn.lines.length * rn.size * 0.95 / 2, 0.95, { color: C.granate, maxW });
+        } else {
+          const maxW = cx0 + R.cellW - nx, d = Math.min(R.rowH * 0.42, maxW * 0.5);
+          const rn = envolver(ctx, r.nombre, FD, { maxW, maxLines: 2, max: R.rowH * 0.3, min: 20, lh: 0.95 });
+          const hn = rn.lines.length * rn.size * 0.95, tot = hn + (precio ? d + 0.03 * R.rowH : 0), y1 = cy - tot / 2;
+          lineas(ctx, rn, FD, nx, y1, 0.95, { color: C.granate, maxW });
+          if (precio) pegatinaPrecio(ctx, nx + d / 2 + 8 * q, y1 + hn + 0.03 * R.rowH + d / 2, d, -6, precio, d * 0.46, '', { bw: Math.max(4, d * 0.032) });
+        }
       });
     });
-    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, 1840, W + 2 * sg, 160 + sg); });
-    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), 1080, 46, 22, 0.08), mb = metricas(ctx, FT(700, sb));
-    G(ctx, 'texto-banda', () => texto(ctx, b, 600, 1920 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'center', ls: 0.08 * sb, maxW: 1080 }));
+    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, g.bandY, W + 2 * sg, g.bandH + sg); });
+    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), W - 2 * mg, g.textoMax, 14, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, W / 2, g.bandY + g.bandH / 2 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'center', ls: 0.08 * sb, maxW: W - 2 * mg }));
   }
 }
 
@@ -1192,19 +1303,24 @@ PLANT.carta = {
 };
 PLANT.expositor = {
   nombre: 'Expositor exterior', grupo: 'carteles', w: 1200, h: 2000, m: 1, sombra: true, catalogo: true, catalogoCond: (v) => v.diseno === 'estrella',
-  fondo: fondoExp, textos: textosExp, caja: cajaExp,
+  fondo: fondoExp, textos: textosExp, caja: (v) => cajaExp(v),
+  dim: (v) => { const g = geoExp(v); return { w: g.W, h: g.H }; },
   sinFotos: (v) => v.diseno === 'lista',
-  mexp: () => 2.953, pxExp: [3543, 5906], mm: () => [600, 1000],
-  medida: 'Expositor 1200 × 2000 px · 60 × 100 cm · se descarga a 3543 × 5906 px (150 ppp)',
+  mexp: (v) => pxExpositor(v).w / geoExp(v).W,
+  pxExp: (v) => { const p = pxExpositor(v); return [p.w, p.h]; },
+  mm: (v) => { const g = geoExp(v); return [Math.round(g.a * 100) / 10, Math.round(g.h * 100) / 10]; },
+  medidaFn: (v) => { const g = geoExp(v), p = pxExpositor(v); return 'Expositor ' + fmtCm(g.a) + ' × ' + fmtCm(g.h) + ' cm · lienzo ' + g.W + ' × ' + g.H + ' px'; },
+  ppp: (v) => { const p = pxExpositor(v); return 'PNG a ' + p.w + ' × ' + p.h + ' px: se exportará a ' + Math.round(p.ppp) + ' ppp'; },
   pdf: { sangrado: 5, marcas: true, etiqueta: 'PDF de imprenta' },
   campos: [
+    { id: 'tamano', tipo: 'tamanos', etiqueta: 'Tamaño del panel (cm)' },
     { id: 'diseno', tipo: 'opciones', etiqueta: 'Diseño', opciones: [['estrella', 'Producto estrella'], ['oferta', 'Oferta'], ['lista', 'Lista de precios']], alCambiar: cambiarDisenoExp },
     { id: 'antetitulo', tipo: 'texto', etiqueta: 'Rótulo', max: 28, cond: (v) => v.diseno === 'estrella' },
     { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre del producto', max: 24, vinculo: true, cond: (v) => v.diseno === 'estrella' },
     { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio', vinculo: true, cond: (v) => v.diseno === 'estrella' },
     { id: 'textoPrecio', tipo: 'texto', etiqueta: 'Texto bajo el precio', max: 14, cond: (v) => v.diseno === 'estrella' },
     { id: 'oferta', tipo: 'opciones', etiqueta: 'Oferta', opciones: [['combo', 'Combo · 3 por 3,45 €'], ['cafe', 'Café · por solo 5 €']], cond: (v) => v.diseno === 'oferta',
-      alCambiar: (v, val) => { const d = OFERTAS[val]; Object.assign(v, { oferta: val, l1: d.l1, l2: d.l2, nota: d.nota, banda: d.banda }); v.fotos = conIds(layoutOferta(val, EXP_CAJA.oferta)); v.manual = false; } },
+      alCambiar: (v, val) => { const d = OFERTAS[val]; Object.assign(v, { oferta: val, l1: d.l1, l2: d.l2, nota: d.nota, banda: d.banda }); v.fotos = fotosExp('oferta', v); v.manual = false; } },
     { id: 'l1', tipo: 'texto', etiqueta: 'Titular, línea 1', max: 14, norm: 'titular', cond: (v) => v.diseno === 'oferta' },
     { id: 'l2', tipo: 'texto', etiqueta: 'Titular, línea 2', max: 14, norm: 'titular', cond: (v) => v.diseno === 'oferta' },
     { id: 'titulo', tipo: 'texto', etiqueta: 'Titular', max: 22, cond: (v) => v.diseno === 'lista' },
@@ -1212,13 +1328,17 @@ PLANT.expositor = {
     { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano (opcional)', max: 26, cond: (v) => v.diseno !== 'lista' },
     { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 40 }
   ],
-  defecto: () => ({
-    diseno: 'estrella', productoId: '', antetitulo: 'Recién horneadas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta',
-    oferta: 'combo', l1: '3 por', l2: '3,45 €', titulo: 'Hoy en el kiosco',
-    filas: [{ nombre: 'Choco chips', precio: '2,80 €', foto: 'galleta_choco', productoId: '' }, { nombre: 'Lotus', precio: '2,80 €', foto: 'galleta_lotus', productoId: '' }, { nombre: 'Café para llevar', precio: '1,30 €', foto: 'vaso', productoId: '' }],
-    nota: '¡recién horneada!', banda: 'café · galletas · kiosco', guardado: {}, manual: false,
-    fotos: [caja('galleta_choco', 150, 660, 900, 860, -6, 'detras')]
-  })
+  defecto: () => {
+    const v = {
+      diseno: 'estrella', ancho: 60, alto: 100, productoId: '', antetitulo: 'Recién horneadas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta',
+      oferta: 'combo', l1: '3 por', l2: '3,45 €', titulo: 'Hoy en el kiosco',
+      filas: [{ nombre: 'Choco chips', precio: '2,80 €', foto: 'galleta_choco', productoId: '' }, { nombre: 'Lotus', precio: '2,80 €', foto: 'galleta_lotus', productoId: '' }, { nombre: 'Café para llevar', precio: '1,30 €', foto: 'vaso', productoId: '' }],
+      nota: '¡recién horneada!', banda: 'café · galletas · kiosco', guardado: {}, manual: false
+    };
+    const z = cajaExp(v, 'estrella');
+    v.fotos = [caja('galleta_choco', z[0], z[1], z[2], z[3], -6, 'detras')];
+    return v;
+  }
 };
 const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'ofertapost', 'ofertahist', 'horario', 'abiertos', 'combo', 'cafe', 'expositor', 'rotulo', 'carta'];
 
@@ -1344,7 +1464,7 @@ function restaurar(sn) {
   estado.valores[estado.plantilla] = JSON.parse(sn);
   hist.actual = sn;
   if (selId && !lista().some((o) => o.id === selId)) selId = null;
-  construirFormulario(); pedir(); pintarSobre(); pintarBiblioteca(); guardarLocal();
+  construirFormulario(); setMedida(); ajustarVista(); pedir(); pintarSobre(); pintarBiblioteca(); guardarLocal();
   clearTimeout(tPaso);
   botonesHist();
 }
@@ -1570,6 +1690,13 @@ function pintarVista() {
   pintarSobre();
 }
 const escala = () => (lienzo.clientWidth || 1) / DIMA().w;
+function setMedida() {
+  const id = estado.plantilla, T = PLANT[id], v = estado.valores[id];
+  $('medida').textContent = MEDIDA(id, v);
+  const n = $('nota-ppp');
+  n.hidden = !T.ppp;
+  if (T.ppp) n.textContent = T.ppp(v);
+}
 function ajustarVista() {
   const T = PLANT[estado.plantilla];
   const vista = $('vista');
@@ -1610,7 +1737,7 @@ function margenesDe(id) {
   if (POSTS.includes(id)) return { l: 96, r: 96, t: 96, b: 96 };
   if (HISTORIAS.includes(id)) return { l: 96, r: 96, t: 250, b: 250 };
   if (CARTELES.includes(id)) return { l: 30, r: 30, t: 30, b: 30 };
-  if (id === 'expositor') return { l: 60, r: 60, t: 60, b: 60 };
+  if (id === 'expositor') { const m = geoExp(estado.valores.expositor).mg; return { l: m, r: m, t: m, b: m }; }
   return null;
 }
 function pintarZonas(ctx, k, dpr) {
@@ -1624,7 +1751,7 @@ function pintarZonas(ctx, k, dpr) {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('Lo tapa Instagram', D.w * k / 2, m.t * k / 2); ctx.fillText('Lo tapa Instagram', D.w * k / 2, (D.h - m.b / 2) * k);
   }
-  if (id === 'expositor') {
+  if (id === 'expositor' && geoExp(estado.valores.expositor).modo === 'v') {
     ctx.fillStyle = 'rgba(43,16,20,.30)'; ctx.fillRect(0, D.h * 0.85 * k, D.w * k, D.h * 0.15 * k);
     ctx.fillStyle = '#FFFFFF'; ctx.fillText('Zona baja: puede quedar tapada', D.w * k / 2, D.h * 0.925 * k);
   }
@@ -2016,13 +2143,13 @@ function construirFormulario() {
           if (!r.checked) return;
           if (c.alCambiar) {
             Promise.resolve(c.alCambiar(vals(), val, T)).then(() => {
-              selId = null; construirFormulario(); $('medida').textContent = MEDIDA(estado.plantilla, vals()); ajustarVista();
+              selId = null; construirFormulario(); setMedida(); ajustarVista();
               guardarLocal(); confirmar(); pedir(); pintarSobre();
             });
             return;
           }
           cambio(c.id, val); confirmar();
-          $('medida').textContent = MEDIDA(estado.plantilla, vals());
+          setMedida();
         });
         seg.appendChild(el('label', { className: 'op' }, [r, el('span', { texto: txt })]));
       });
@@ -2031,12 +2158,39 @@ function construirFormulario() {
       w.appendChild(el('label', { htmlFor: fid, texto: c.etiqueta }));
       const inp = el('input', { id: fid, type: 'number', min: c.min, max: c.max, step: 'any', inputMode: 'decimal' });
       inp.value = v[c.id];
-      inp.addEventListener('input', () => { const n = Number(inp.value); if (isFinite(n) && n > 0) { cambio(c.id, n); $('medida').textContent = MEDIDA(estado.plantilla, vals()); ajustarVista(); } });
+      inp.addEventListener('input', () => { const n = Number(inp.value); if (isFinite(n) && n > 0) { cambio(c.id, n); setMedida(); ajustarVista(); } });
       inp.addEventListener('change', () => {
         const n = Math.max(c.min, Math.min(c.max, Number(inp.value) || c.min));
-        inp.value = n; cambio(c.id, n); confirmar(); ajustarVista(); $('medida').textContent = MEDIDA(estado.plantilla, vals());
+        inp.value = n; cambio(c.id, n); confirmar(); ajustarVista(); setMedida();
       });
       w.appendChild(inp);
+    } else if (c.tipo === 'tamanos') {
+      const fs = el('fieldset');
+      fs.appendChild(el('legend', { texto: c.etiqueta }));
+      const aplica = async (a, h) => {
+        await cambiarTamanoExp(v, a, h);
+        selId = null; construirFormulario(); setMedida(); ajustarVista(); guardarLocal(); confirmar(); pedir(); pintarSobre();
+      };
+      const ia = el('input', { type: 'text', id: 'campo-ancho', inputMode: 'decimal', value: fmtCm(numCm(v.ancho, 60)) });
+      const ih = el('input', { type: 'text', id: 'campo-alto', inputMode: 'decimal', value: fmtCm(numCm(v.alto, 100)) });
+      const sw = el('button', { type: 'button', id: 'tam-girar', texto: '⇄', title: 'Girar: intercambiar ancho y alto' });
+      sw.setAttribute('aria-label', 'Girar el panel: intercambiar ancho y alto');
+      const lia = el('div', {}, [el('label', { htmlFor: 'campo-ancho', texto: 'Ancho' }), ia]), lih = el('div', {}, [el('label', { htmlFor: 'campo-alto', texto: 'Alto' }), ih]);
+      const cm = () => [Math.max(20, Math.min(300, numCm(ia.value, v.ancho))), Math.max(20, Math.min(300, numCm(ih.value, v.alto)))];
+      ia.addEventListener('change', () => { const [a, h] = cm(); aplica(a, h); });
+      ih.addEventListener('change', () => { const [a, h] = cm(); aplica(a, h); });
+      sw.addEventListener('click', () => aplica(numCm(v.alto, 100), numCm(v.ancho, 60)));
+      fs.appendChild(el('div', { className: 'tam-fila' }, [lia, sw, lih]));
+      const fila = el('div', { className: 'fila' });
+      [['60 × 100', 60, 100], ['50 × 70', 50, 70], ['70 × 100', 70, 100], ['A1 · 59,4 × 84,1', 59.4, 84.1], ['Mupi · 120 × 176', 120, 176], ['Horizontal · 100 × 60', 100, 60], ['Pancarta · 200 × 80', 200, 80]].forEach(([t, a, h]) => {
+        const b = el('button', { type: 'button', className: 'btn btn-peq', texto: t });
+        b.setAttribute('aria-pressed', String(Math.abs(numCm(v.ancho, 60) - a) < 0.05 && Math.abs(numCm(v.alto, 100) - h) < 0.05));
+        b.addEventListener('click', () => aplica(a, h));
+        fila.appendChild(b);
+      });
+      fs.appendChild(fila);
+      fs.appendChild(el('p', { className: 'ayuda', texto: 'De 20 a 300 cm. Puedes escribir decimales con coma.' }));
+      w.appendChild(fs);
     } else if (c.tipo === 'filasPrecios') {
       const fs = el('fieldset');
       fs.appendChild(el('legend', { texto: c.etiqueta }));
@@ -2150,7 +2304,7 @@ function elegirPlantilla(id) {
   marcarBarra();
   construirFormulario();
   reiniciarHistorial();
-  $('medida').textContent = MEDIDA(id, estado.valores[id]);
+  setMedida();
   ajustarVista();
   pintarBiblioteca();
   guardarLocal();
@@ -2317,7 +2471,8 @@ async function pngDe(id, v) {
   const T = PLANT[id];
   const cv = document.createElement('canvas');
   const m = MEXP(id, v), D = DIM(id, v);
-  cv.width = T.pxExp ? T.pxExp[0] : Math.round(D.w * m); cv.height = T.pxExp ? T.pxExp[1] : Math.round(D.h * m);
+  const px = T.pxExp ? T.pxExp(v) : null;
+  cv.width = px ? px[0] : Math.round(D.w * m); cv.height = px ? px[1] : Math.round(D.h * m);
   const ctx = cv.getContext('2d');
   for (let i = 0; i < 4; i++) {
     render(ctx, id, v, m);
@@ -2680,7 +2835,7 @@ async function iniciar() {
   marcarBarra();
   construirFormulario();
   reiniciarHistorial();
-  $('medida').textContent = MEDIDA(estado.plantilla, estado.valores[estado.plantilla]);
+  setMedida();
   pintarBiblioteca();
   ajustarVista();
 
@@ -2737,7 +2892,7 @@ async function iniciar() {
   });
   $('foto-borrar-si').addEventListener('click', borrarFoto);
   $('foto-borrar-no').addEventListener('click', () => { fotoPorBorrar = null; pintarBiblioteca(); });
-  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY, construirSvg, hist, deshacer, rehacerPaso, confirmar, catalogo: () => catalogo, preparaFormatos, elegirPlantilla };
+  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY, construirSvg, geoExp, setMedida, hist, deshacer, rehacerPaso, confirmar, catalogo: () => catalogo, preparaFormatos, elegirPlantilla };
 
   await cargarFuentes();
   listo = true;
