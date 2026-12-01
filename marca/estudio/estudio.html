@@ -615,7 +615,9 @@ const CAMPOS_CARTEL = [
   { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 24 },
   { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 36 }
 ];
-const cajaZ = (x, y, w, h) => [x * KC, y * KC + DYC, w * KC, h * KC];
+/* Franja libre entre la nota del titular y la banda inferior */
+const cajaCartelZona = (v) => { const by = v.fondo === 'crema' ? 1461 : 1444; return [46, 890, 1148, by - 16 - 890]; };
+const cajaDe = (T, v) => (typeof T.caja === 'function' ? T.caja(v) : T.caja);
 const PLANT = {
   producto: {
     nombre: 'Producto', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoProducto, textos: textosProducto,
@@ -662,7 +664,7 @@ const PLANT = {
   },
   combo: {
     nombre: 'Oferta combo', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', fondo: fondoCartel, textos: textosCartel, sombra: true,
-    caja: cajaZ(40, 720, 1000, 520), campos: CAMPOS_CARTEL,
+    caja: cajaCartelZona, campos: CAMPOS_CARTEL,
     defecto: () => ({ fondo: 'sol', l1: '3 por', l2: '3,45 €', nota: '...a elegir', banda: 'bebida + snack + dulce', fotos: [
       cajaCartel('lata', 30, 740, 520, 520, -4, 'detras'),
       cajaCartel('chocolatina', 430, 850, 612, 380, 16, 'delante'),
@@ -670,7 +672,7 @@ const PLANT = {
   },
   cafe: {
     nombre: 'Oferta café', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', fondo: fondoCartel, textos: textosCartel, sombra: true,
-    caja: cajaZ(40, 720, 1000, 520), campos: CAMPOS_CARTEL,
+    caja: cajaCartelZona, campos: CAMPOS_CARTEL,
     defecto: () => ({ fondo: 'sol', l1: 'por', l2: 'solo 5 €', nota: '...a elegir', banda: 'café + galleta', fotos: [
       cajaCartel('vaso', 100, 690, 400, 590, -4), cajaCartel('galleta_choco', 440, 730, 580, 580, 6)] })
   }
@@ -950,10 +952,22 @@ sobre.addEventListener('pointercancel', finArrastre);
 
 /* ---------- Operaciones con productos ---------- */
 function anadirProducto(fotoId) {
-  const T = PLANT[estado.plantilla], [bx, by, bw, bh] = T.caja;
+  const T = PLANT[estado.plantilla], [bx, by, bw, bh] = cajaDe(T, vals());
   const o = { id: uid(), foto: fotoId, x: bx + bw / 2, y: by + bh / 2, ancho: Math.min(bw, bh) * 0.55, giro: 0, capa: 'detras' };
   lista().push(o);
   modoAnadir = false; $('msg-anadir').hidden = true;
+  // el tamaño se refiere a lo visible del producto (sin margen transparente), cuando la imagen ya está cargada
+  const ajusta = () => {
+    const g = info(o);
+    if (!g.im) return;
+    const vw = (g.bb.x1 - g.bb.x0) * g.w, vh = (g.bb.y1 - g.bb.y0) * g.h;
+    const k = (Math.min(bw, bh) * 0.6) / Math.max(vw, vh);
+    o.ancho *= k;
+    const [rx, ry] = rot((g.l.x0 + g.l.x1) / 2 * k, (g.l.y0 + g.l.y1) / 2 * k, 0);
+    o.x = bx + bw / 2 - rx; o.y = by + bh / 2 - ry;
+    guardarLocal(); pedir(); pintarSobre();
+  };
+  if (info(o).im) ajusta(); else Promise.all(Array.from(cargando)).then(ajusta);
   guardarLocal(); pedir(); seleccionar(o.id);
   return o;
 }
@@ -982,7 +996,8 @@ async function repartir() {
   if (!L.length) { aviso('No hay productos que repartir.'); return; }
   L.forEach((o) => info(o));
   await Promise.all(Array.from(cargando));
-  const [bx, by, bw, bh] = PLANT[estado.plantilla].caja;
+  const [bx, by, bw, bh0] = cajaDe(PLANT[estado.plantilla], vals());
+  const bh = bh0 * 0.96;
   const PASO = 0.92;
   const inf = L.map((o) => { const g = info(o); return { o, asp: ((g.bb.x1 - g.bb.x0) * g.w) / ((g.bb.y1 - g.bb.y0) * g.h) }; });
   const n = inf.length;
@@ -995,7 +1010,7 @@ async function repartir() {
     if (!best || H > best.H * 1.03) best = { H, filas, r };
   }
   const { H, filas, r } = best;
-  const pitch = H * PASO, total = H + (r - 1) * pitch, y0 = by + (bh - total) / 2;
+  const pitch = H * PASO, total = H + (r - 1) * pitch, y0 = by + (bh0 - total) / 2;
   let idx = 0;
   filas.forEach((fila, fi) => {
     const wi = fila.map((x) => H * x.asp), T = wi.reduce((s, x) => s + x, 0);
