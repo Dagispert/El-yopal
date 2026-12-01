@@ -499,22 +499,23 @@ function circulo(ctx, x, y, r) { if (ctx.__svg) { ctx.formaCirculo(x, y, r); ctx
 function rotulo(t) { return String(t || '').toLocaleUpperCase('es'); }
 
 /* Pegatina de precio: círculo sol, borde blanco y sombra dura */
-function pegatinaPrecio(ctx, cx, cy, inner, deg, precio, size, sub) {
-  const R = inner / 2 + 7;
+function pegatinaPrecio(ctx, cx, cy, inner, deg, precio, size, sub, est) {
+  const E = est || {}, fill = E.fill || C.sol, borde = E.borde || '#FFFFFF', tinta = E.tinta || C.hondo, bw = E.bw || 7, sh = E.sh || [4, 5], sub0 = E.subSize || 22;
+  const R = inner / 2 + bw;
   G(ctx, 'precio', () => girar(ctx, cx, cy, deg, () => {
-    ctx.fillStyle = C.hondo; circulo(ctx, cx + 4, cy + 5, R);
-    ctx.fillStyle = '#FFFFFF'; circulo(ctx, cx, cy, R);
-    ctx.fillStyle = C.sol; circulo(ctx, cx, cy, inner / 2);
+    ctx.fillStyle = C.hondo; circulo(ctx, cx + sh[0], cy + sh[1], R);
+    ctx.fillStyle = borde; circulo(ctx, cx, cy, R);
+    ctx.fillStyle = fill; circulo(ctx, cx, cy, inner / 2);
     const s = ajustar(ctx, precio, FD, inner * 0.8, size, 24, 0);
     const mp = metricas(ctx, FD(s));
     if (sub) {
-      const ss = ajustar(ctx, sub, (z) => FT(700, z), inner * 0.7, 22, 11, 0.08);
+      const ss = ajustar(ctx, sub, (z) => FT(700, z), inner * 0.7, sub0, 11, 0.08);
       const ms = metricas(ctx, FT(700, ss));
       const total = s + ms.h, top = cy - total / 2;
-      texto(ctx, precio, cx, baseCss(top, s, mp), { font: FD(s), color: C.hondo, align: 'center' });
-      texto(ctx, sub, cx, baseCss(top + s, ms.h, ms), { font: FT(700, ss), color: C.hondo, align: 'center', ls: 0.08 * ss });
+      texto(ctx, precio, cx, baseCss(top, s, mp), { font: FD(s), color: tinta, align: 'center' });
+      texto(ctx, sub, cx, baseCss(top + s, ms.h, ms), { font: FT(700, ss), color: tinta, align: 'center', ls: 0.08 * ss });
     } else {
-      texto(ctx, precio, cx, baseCss(cy - s / 2, s, mp), { font: FD(s), color: C.hondo, align: 'center' });
+      texto(ctx, precio, cx, baseCss(cy - s / 2, s, mp), { font: FD(s), color: tinta, align: 'center' });
     }
   }));
 }
@@ -932,6 +933,114 @@ function textosCarta(ctx, v) {
   });
 }
 
+/* ---------- Expositor exterior 60 × 100 cm (lienzo 1200 × 2000) ---------- */
+const EXP_CAJA = { estrella: [100, 640, 1000, 880], oferta: [100, 920, 1000, 690] };
+const DEFX = { estrella: { banda: 'café · galletas · kiosco', nota: '¡recién horneada!' }, oferta: { banda: 'bebida + snack + dulce', nota: '...a elegir' }, lista: { banda: 'café recién hecho · galletas artesanas' } };
+const cajaExp = (v) => (v && v.diseno === 'oferta' ? EXP_CAJA.oferta : EXP_CAJA.estrella);
+const conIds = (L) => L.map((o) => Object.assign({ id: uid() }, o));
+function fotosExp(dis, v) {
+  if (dis === 'estrella') return conIds([caja('galleta_choco', 150, 660, 900, 860, -6, 'detras')]);
+  if (dis === 'oferta') return conIds(layoutOferta((v && v.oferta) || 'combo', EXP_CAJA.oferta));
+  return [];
+}
+function cambiarDisenoExp(v, val) {
+  const prev = v.diseno;
+  if (prev === val) return;
+  v.guardado = v.guardado || {};
+  v.guardado[prev] = v.fotos;
+  v.diseno = val;
+  v.fotos = v.guardado[val] || fotosExp(val, v);
+  const dp = DEFX[prev] || {}, dn = DEFX[val] || {};
+  Object.keys(dp).forEach((k) => { if (v[k] === dp[k] && dn[k] !== undefined) v[k] = dn[k]; });
+  v.manual = false;
+}
+function resolverFila(r) {
+  const c = Object.assign({}, r);
+  if (r.productoId) { const p = catalogo.find((x) => x.id === r.productoId); if (p) { c.nombre = p.nombre; if (p.precio) c.precio = p.precio; } }
+  return c;
+}
+function fotoFija(ctx, id, x, y, w, h, n) {
+  const o = { id: 'f' + n, foto: id, x: x + w / 2, y: y + h / 2, ancho: 1, giro: 0 };
+  const g = info(o);
+  if (!g.im) return;
+  o.ancho = Math.min(w, h / g.ar);
+  dibObj(ctx, o, true, n);
+}
+function fondoExp(ctx, v) {
+  const dis = v.diseno, W = 1200, H = 2000;
+  ctx.fillStyle = dis === 'oferta' ? C.granate : dis === 'lista' ? C.crema : C.sol;
+  ctx.fillRect(-sangrado, -sangrado, W + 2 * sangrado, H + 2 * sangrado);
+  if (dis === 'oferta') { ctx.fillStyle = C.crema; rrect(ctx, 60, 880, 1080, 840, 90); ctx.fill(); }
+}
+function textosExp(ctx, v) {
+  const dis = v.diseno, W = 1200, H = 2000, sg = sangrado;
+  if (dis === 'estrella') {
+    const rt = rotulo(v.antetitulo || '');
+    const sr = ajustar(ctx, rt, (z) => FT(700, z), 1000, 64, 28, 0.08);
+    G(ctx, 'rotulo', () => texto(ctx, rt, 600, 150, { font: FT(700, sr), color: C.hondo, align: 'center', ls: 0.08 * sr, maxW: 1000 }));
+    const r = envolver(ctx, v.nombre, FD, { maxW: 1080, maxLines: 2, max: 260, min: 90, lh: 0.9 });
+    G(ctx, 'titular', () => lineas(ctx, r, FD, 600, 210, 0.9, { color: C.granate, align: 'center', maxW: 1080 }));
+    const precio = normPrecio(v.precio);
+    if (precio) pegatinaPrecio(ctx, 930, 885, 360, -8, precio, 140, rotulo(v.textoPrecio), { fill: C.granate, borde: C.hondo, tinta: C.crema, bw: 10, sh: [10, 12], subSize: 44 });
+    if (v.nota) {
+      const sn = ajustar(ctx, v.nota, FM, 720, 100, 44, 0), mn = metricas(ctx, FM(sn));
+      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 720);
+      G(ctx, 'nota', () => girar(ctx, 90 + w / 2, 1590, -6, () => texto(ctx, v.nota, 90, 1590 - mn.h / 2 + mn.fa, { font: FM(sn), color: C.granate, maxW: 720 })));
+    }
+    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, 1720, W + 2 * sg, 280 + sg); });
+    const lw = logoIzq(ctx, 'logo_crema', 70, 1795, 130);
+    const b = String(v.banda || ''), maxB = 1130 - (70 + lw) - 40;
+    const sb = ajustar(ctx, b, (z) => FT(700, z), maxB, 48, 24, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, 1130, 1860 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: maxB }));
+  } else if (dis === 'oferta') {
+    const rt = 'COMBÍNALOS COMO QUIERAS';
+    const sr = ajustar(ctx, rt, (z) => FT(700, z), 760, 46, 22, 0.1);
+    G(ctx, 'rotulo', () => texto(ctx, rt, 80, 160, { font: FT(700, sr), color: C.crema, ls: 0.1 * sr, maxW: 760 }));
+    const sol = img(ASSETS.solete_feliz);
+    if (sol) G(ctx, 'solete', () => ctx.drawImage(sol, 880, 110, 260, 260));
+    const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
+    const s = Math.min(ajustar(ctx, l1, FD, 780, 300, 100, 0), ajustar(ctx, l2, FD, 1040, 300, 100, 0)), lh = 0.9 * s, m = metricas(ctx, FD(s));
+    G(ctx, 'titular', () => {
+      texto(ctx, l1, 80, baseCss(300, lh, m), { font: FD(s), color: C.crema, maxW: 780 });
+      texto(ctx, l2, 80, baseCss(300 + lh, lh, m), { font: FD(s), color: C.sol, maxW: 1040 });
+    });
+    if (v.nota) {
+      const sn = ajustar(ctx, v.nota, FM, 240, 80, 30, 0), mn = metricas(ctx, FM(sn));
+      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 240);
+      G(ctx, 'nota', () => girar(ctx, 1005, 500, 12, () => texto(ctx, v.nota, 1005 - w / 2, 500 - mn.h / 2 + mn.fa, { font: FM(sn), color: C.sol, maxW: 240 })));
+    }
+    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), 960, 56, 26, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, 600, 1660 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.granate, align: 'center', ls: 0.08 * sb, maxW: 960 }));
+    const im = img(ASSETS.logo_crema), lw = im ? 130 * im.naturalWidth / im.naturalHeight : 255;
+    logo(ctx, 'logo_crema', 600 + lw / 2, 1785, 130);
+  } else {
+    const lw = 294;
+    logoIzq(ctx, 'logo_granate', 600 - lw / 2, 100, 150);
+    const t = v.titulo || '';
+    const ts = ajustar(ctx, t, FD, 1040, 150, 60, 0), tm = metricas(ctx, FD(ts));
+    G(ctx, 'titular', () => texto(ctx, t, 600, baseCss(300, 0.9 * ts, tm), { font: FD(ts), color: C.granate, align: 'center', maxW: 1040 }));
+    const filas = (v.filas || []).slice(0, 4), n = filas.length;
+    const y0 = 520, rowH = Math.min(380, 1130 / Math.max(n, 1));
+    filas.forEach((r0, i) => {
+      const r = resolverFila(r0), top = y0 + i * rowH;
+      G(ctx, 'fila-' + (i + 1), () => {
+        if (i > 0) { ctx.save(); ctx.globalAlpha = 0.25; ctx.fillStyle = C.granate; ctx.fillRect(70, top - 1.5, 1060, 3); ctx.restore(); }
+        const ph = rowH * 0.86, px = 70;
+        fotoFija(ctx, r.foto, px, top + (rowH - ph) / 2, ph, ph, i + 1);
+        const d = Math.min(rowH * 0.7, 250), cx = 1140 - d / 2 - 14, cy = top + rowH / 2;
+        const precio = normPrecio(r.precio || '');
+        if (precio) pegatinaPrecio(ctx, cx, cy, d, -6, precio, d * 0.46, '', { bw: 8 });
+        const nx = px + ph + 30, maxW = (precio ? cx - d / 2 - 40 : 1130) - nx;
+        const rn = envolver(ctx, r.nombre, FD, { maxW, maxLines: 2, max: rowH * 0.36, min: 36, lh: 0.95 });
+        lineas(ctx, rn, FD, nx, cy - rn.lines.length * rn.size * 0.95 / 2, 0.95, { color: C.granate, maxW });
+      });
+    });
+    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(-sg, 1840, W + 2 * sg, 160 + sg); });
+    const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), 1080, 46, 22, 0.08), mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, 600, 1920 - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'center', ls: 0.08 * sb, maxW: 1080 }));
+  }
+}
+
 /* ---------- Definición de plantillas y campos ---------- */
 const CAMPOS_CARTEL = [
   { id: 'tam', tipo: 'opciones', etiqueta: 'Tamaño', opciones: [['A4', 'A4 · 210 × 297 mm'], ['A3', 'A3 · 297 × 420 mm']] },
@@ -1081,7 +1190,37 @@ PLANT.carta = {
   ],
   defecto: () => ({ titulo: 'Carta', subtitulo: 'Urban Express · El Yopal', ocultos: [], fotos: [], manual: false })
 };
-const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'ofertapost', 'ofertahist', 'horario', 'abiertos', 'combo', 'cafe', 'rotulo', 'carta'];
+PLANT.expositor = {
+  nombre: 'Expositor exterior', grupo: 'carteles', w: 1200, h: 2000, m: 1, sombra: true, catalogo: true, catalogoCond: (v) => v.diseno === 'estrella',
+  fondo: fondoExp, textos: textosExp, caja: cajaExp,
+  sinFotos: (v) => v.diseno === 'lista',
+  mexp: () => 2.953, pxExp: [3543, 5906], mm: () => [600, 1000],
+  medida: 'Expositor 1200 × 2000 px · 60 × 100 cm · se descarga a 3543 × 5906 px (150 ppp)',
+  pdf: { sangrado: 5, marcas: true, etiqueta: 'PDF de imprenta' },
+  campos: [
+    { id: 'diseno', tipo: 'opciones', etiqueta: 'Diseño', opciones: [['estrella', 'Producto estrella'], ['oferta', 'Oferta'], ['lista', 'Lista de precios']], alCambiar: cambiarDisenoExp },
+    { id: 'antetitulo', tipo: 'texto', etiqueta: 'Rótulo', max: 28, cond: (v) => v.diseno === 'estrella' },
+    { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre del producto', max: 24, vinculo: true, cond: (v) => v.diseno === 'estrella' },
+    { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio', vinculo: true, cond: (v) => v.diseno === 'estrella' },
+    { id: 'textoPrecio', tipo: 'texto', etiqueta: 'Texto bajo el precio', max: 14, cond: (v) => v.diseno === 'estrella' },
+    { id: 'oferta', tipo: 'opciones', etiqueta: 'Oferta', opciones: [['combo', 'Combo · 3 por 3,45 €'], ['cafe', 'Café · por solo 5 €']], cond: (v) => v.diseno === 'oferta',
+      alCambiar: (v, val) => { const d = OFERTAS[val]; Object.assign(v, { oferta: val, l1: d.l1, l2: d.l2, nota: d.nota, banda: d.banda }); v.fotos = conIds(layoutOferta(val, EXP_CAJA.oferta)); v.manual = false; } },
+    { id: 'l1', tipo: 'texto', etiqueta: 'Titular, línea 1', max: 14, norm: 'titular', cond: (v) => v.diseno === 'oferta' },
+    { id: 'l2', tipo: 'texto', etiqueta: 'Titular, línea 2', max: 14, norm: 'titular', cond: (v) => v.diseno === 'oferta' },
+    { id: 'titulo', tipo: 'texto', etiqueta: 'Titular', max: 22, cond: (v) => v.diseno === 'lista' },
+    { id: 'filas', tipo: 'filasPrecios', etiqueta: 'Productos de la lista', cond: (v) => v.diseno === 'lista' },
+    { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano (opcional)', max: 26, cond: (v) => v.diseno !== 'lista' },
+    { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 40 }
+  ],
+  defecto: () => ({
+    diseno: 'estrella', productoId: '', antetitulo: 'Recién horneadas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta',
+    oferta: 'combo', l1: '3 por', l2: '3,45 €', titulo: 'Hoy en el kiosco',
+    filas: [{ nombre: 'Choco chips', precio: '2,80 €', foto: 'galleta_choco', productoId: '' }, { nombre: 'Lotus', precio: '2,80 €', foto: 'galleta_lotus', productoId: '' }, { nombre: 'Café para llevar', precio: '1,30 €', foto: 'vaso', productoId: '' }],
+    nota: '¡recién horneada!', banda: 'café · galletas · kiosco', guardado: {}, manual: false,
+    fotos: [caja('galleta_choco', 150, 660, 900, 860, -6, 'detras')]
+  })
+};
+const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'ofertapost', 'ofertahist', 'horario', 'abiertos', 'combo', 'cafe', 'expositor', 'rotulo', 'carta'];
 
 /* Diseños antiguos: fotos fijas (foto, foto1…, giro, tam) a productos libres */
 function migrar(id, c) {
@@ -1471,6 +1610,7 @@ function margenesDe(id) {
   if (POSTS.includes(id)) return { l: 96, r: 96, t: 96, b: 96 };
   if (HISTORIAS.includes(id)) return { l: 96, r: 96, t: 250, b: 250 };
   if (CARTELES.includes(id)) return { l: 30, r: 30, t: 30, b: 30 };
+  if (id === 'expositor') return { l: 60, r: 60, t: 60, b: 60 };
   return null;
 }
 function pintarZonas(ctx, k, dpr) {
@@ -1483,6 +1623,10 @@ function pintarZonas(ctx, k, dpr) {
     ctx.fillRect(0, 0, D.w * k, m.t * k); ctx.fillRect(0, (D.h - m.b) * k, D.w * k, m.b * k);
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('Lo tapa Instagram', D.w * k / 2, m.t * k / 2); ctx.fillText('Lo tapa Instagram', D.w * k / 2, (D.h - m.b / 2) * k);
+  }
+  if (id === 'expositor') {
+    ctx.fillStyle = 'rgba(43,16,20,.30)'; ctx.fillRect(0, D.h * 0.85 * k, D.w * k, D.h * 0.15 * k);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText('Zona baja: puede quedar tapada', D.w * k / 2, D.h * 0.925 * k);
   }
   ctx.strokeStyle = AZUL_GUIA; ctx.lineWidth = dpr; ctx.setLineDash([6 * dpr, 4 * dpr]);
   ctx.strokeRect(m.l * k, m.t * k, (D.w - m.l - m.r) * k, (D.h - m.t - m.b) * k);
@@ -1830,11 +1974,11 @@ function construirFormulario() {
   f.innerHTML = '';
   $('titulo-plantilla').textContent = T.nombre;
   $('bloque-tres').hidden = !T.oferta;
-  $('productos').hidden = !!T.sinFotos;
+  $('productos').hidden = typeof T.sinFotos === 'function' ? !!T.sinFotos(v) : !!T.sinFotos;
   $('btn-feed').hidden = !POSTS.includes(estado.plantilla);
   $('btn-pdf').hidden = !T.pdf || !caps.dl;
   if (T.pdf) $('btn-pdf').textContent = T.pdf.etiqueta;
-  if (T.catalogo && caps.db) {
+  if (T.catalogo && caps.db && (!T.catalogoCond || T.catalogoCond(v))) {
     const w = el('div', { className: 'campo' });
     w.appendChild(el('label', { htmlFor: 'catalogo-sel', texto: 'Del catálogo…' }));
     const sel = el('select', { id: 'catalogo-sel' });
@@ -1844,6 +1988,7 @@ function construirFormulario() {
     f.appendChild(w);
   }
   T.campos.forEach((c) => {
+    if (c.cond && !c.cond(v)) return;
     const w = el('div', { className: 'campo' });
     const fid = 'campo-' + c.id;
     if (c.tipo === 'texto' || c.tipo === 'area') {
@@ -1892,6 +2037,49 @@ function construirFormulario() {
         inp.value = n; cambio(c.id, n); confirmar(); ajustarVista(); $('medida').textContent = MEDIDA(estado.plantilla, vals());
       });
       w.appendChild(inp);
+    } else if (c.tipo === 'filasPrecios') {
+      const fs = el('fieldset');
+      fs.appendChild(el('legend', { texto: c.etiqueta }));
+      const rows = v[c.id];
+      rows.forEach((r, i) => {
+        const caja = el('div', { className: 'prod', style: 'margin-bottom:8px' });
+        const refr = () => { construirFormulario(); guardarLocal(); confirmar(); pedir(); };
+        if (caps.db && catalogo.length) {
+          const sel = el('select', { id: fid + '-cat-' + i });
+          sel.setAttribute('aria-label', 'Fila ' + (i + 1) + ': elegir del catálogo');
+          llenarSelectCatalogo(sel, r.productoId);
+          sel.addEventListener('change', () => {
+            const pr = catalogo.find((x) => x.id === sel.value);
+            if (!pr) { r.productoId = ''; refr(); return; }
+            r.productoId = pr.id; r.nombre = pr.nombre; if (pr.precio) r.precio = pr.precio; if (pr.fotoAssetId) r.foto = pr.fotoAssetId;
+            refr();
+          });
+          caja.appendChild(sel);
+        }
+        const nom = el('input', { type: 'text', id: fid + '-nombre-' + i, maxLength: 24, value: r.nombre || '' });
+        nom.setAttribute('aria-label', 'Nombre de la fila ' + (i + 1));
+        nom.addEventListener('input', () => { r.nombre = nom.value; r.productoId = ''; guardarLocal(); pedir(); });
+        const pre = el('input', { type: 'text', id: fid + '-precio-' + i, maxLength: 12, value: r.precio || '' });
+        pre.setAttribute('aria-label', 'Precio de la fila ' + (i + 1));
+        pre.addEventListener('input', () => { r.precio = pre.value; r.productoId = ''; guardarLocal(); pedir(); });
+        pre.addEventListener('change', () => { pre.value = normPrecio(pre.value); r.precio = pre.value; guardarLocal(); confirmar(); pedir(); });
+        const fo = el('select', { id: fid + '-foto-' + i });
+        fo.setAttribute('aria-label', 'Foto de la fila ' + (i + 1));
+        biblio.forEach((f) => fo.appendChild(el('option', { value: f.id, texto: f.nombre })));
+        fo.value = biblio.some((f) => f.id === r.foto) ? r.foto : biblio[0].id;
+        fo.addEventListener('change', () => { r.foto = fo.value; guardarLocal(); confirmar(); pedir(); });
+        const q = el('button', { type: 'button', className: 'btn-texto', texto: 'Quitar fila' });
+        q.setAttribute('aria-label', 'Quitar la fila ' + (i + 1));
+        q.disabled = rows.length <= 2;
+        q.addEventListener('click', () => { rows.splice(i, 1); refr(); });
+        [nom, pre, fo, q].forEach((x) => { x.style.marginTop = '6px'; if (x.tagName !== 'BUTTON') { x.style.width = '100%'; x.style.font = 'inherit'; x.style.fontSize = '16px'; x.style.border = '2px solid var(--borde-campo)'; x.style.borderRadius = '8px'; x.style.padding = '6px 8px'; } caja.appendChild(x); });
+        fs.appendChild(caja);
+      });
+      const a = el('button', { type: 'button', className: 'btn btn-peq', id: fid + '-anadir', texto: 'Añadir fila' });
+      a.disabled = rows.length >= 4;
+      a.addEventListener('click', () => { rows.push({ nombre: '', precio: '', foto: 'galleta_choco', productoId: '' }); construirFormulario(); guardarLocal(); confirmar(); pedir(); });
+      fs.appendChild(a);
+      w.appendChild(fs);
     } else if (c.tipo === 'casilla') {
       const ck = el('input', { type: 'checkbox', id: fid });
       ck.checked = !!v[c.id];
@@ -2129,7 +2317,7 @@ async function pngDe(id, v) {
   const T = PLANT[id];
   const cv = document.createElement('canvas');
   const m = MEXP(id, v), D = DIM(id, v);
-  cv.width = Math.round(D.w * m); cv.height = Math.round(D.h * m);
+  cv.width = T.pxExp ? T.pxExp[0] : Math.round(D.w * m); cv.height = T.pxExp ? T.pxExp[1] : Math.round(D.h * m);
   const ctx = cv.getContext('2d');
   for (let i = 0; i < 4; i++) {
     render(ctx, id, v, m);
