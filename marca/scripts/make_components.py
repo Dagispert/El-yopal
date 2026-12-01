@@ -19,9 +19,14 @@ B = {
  "i_bebida": "0078b103f58371008256e74c2b8a5e67", "i_snack": "18d2f75d08e105f8c102f5f7f90063e0",
  "i_revista": "7e5e442eb1c383ff4fb30de2de18cb77", "i_sol": "dfb618a492c26db8d6fc79f6d350fe50",
  "i_ubicacion": "489d4e391e4e865e7a066a90c4afd3c0", "f_fachada": "ae22d6c2f49cda4472a73a1336a876ab",
+ "foto_choco": "4de3e3dd09b5ac8d7b53ca01fa25f5e1", "foto_lotus": "4b3dc99ce4514d1c86a3762ee30b615e", "foto_pistacho": "b17dc342c0e2c293794f09f275cc7952",
  "f_mostrador": "9fc953f2f8cc23dcf35532c2226e537e", "f_revistas": "59e3ba07b8e7fe687162cbaa84f282fb",
 }
 def u(k): return f"/_blob/{B[k]}"
+
+def foto(clave, size, extra=""):
+    """Foto real recortada (fondo transparente) del grupo Productos."""
+    return f'<img src="{u(clave)}" alt="" style="width:{size}px;height:{size}px;object-fit:contain;display:block" {extra}>'
 
 import re as _re
 _GALLETA = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ilustra", "galleta-pegatina.svg")).read()
@@ -192,11 +197,11 @@ C["TarjetaProducto"] = ('<!-- @dsCard group="Web" height=380 subtitle="Producto 
   .info p { margin: 4px 0 0; font: 500 13px/1.4 var(--font-texto); color: var(--tinta-suave); }
   .pr { font: 900 24px/1 var(--font-display); color: var(--tinta); white-space: nowrap; }
 """, f"""<div class="grid">
-  <article class="card"><div class="foto" style="background:var(--azul)"><span class="yp-tag yp-tag--sol">Favorita</span>{galleta(130)}</div>
+  <article class="card"><div class="foto" style="background:var(--azul)"><span class="yp-tag yp-tag--sol">Favorita</span>{foto("foto_choco",150)}</div>
     <div class="info"><div><h3>Choco chips</h3><p>Pepitas de chocolate, centro blandito.</p></div><span class="pr">2,80 €</span></div></article>
-  <article class="card"><div class="foto" style="background:var(--sol)">{galleta(130)}</div>
-    <div class="info"><div><h3>Oreo</h3><p>Masa de cacao y trozos de galleta.</p></div><span class="pr">2,80 €</span></div></article>
-  <article class="card"><div class="foto" style="background:var(--granate)"><span class="yp-tag">Nuevo</span>{galleta(130)}</div>
+  <article class="card"><div class="foto" style="background:var(--sol)">{foto("foto_pistacho",150)}</div>
+    <div class="info"><div><h3>Pistacho</h3><p>Masa de mantequilla y pistacho tostado.</p></div><span class="pr">2,80 €</span></div></article>
+  <article class="card"><div class="foto" style="background:var(--granate)"><span class="yp-tag">Nuevo</span>{foto("foto_lotus",150)}</div>
     <div class="info"><div><h3>Lotus</h3><p>Galleta especiada y crema Lotus.</p></div><span class="pr">2,80 €</span></div></article>
 </div>""", """# TarjetaProducto
 
@@ -209,7 +214,7 @@ Tarjeta para la web y la carta digital: foto del producto sobre un fondo de colo
 - Opcional: una `Etiqueta` arriba a la izquierda.
 
 ## Reglas
-Fondo `superficie-alt`, `radio-m`, `sombra-suave`. La galleta dibujada es un marcador: sustitúyela por la foto real en cuanto la tengas.
+Fondo `superficie-alt`, `radio-m`, `sombra-suave`. Las galletas son fotos reales recortadas del grupo **Productos**.
 """)
 
 # ---------- REDES ----------
@@ -224,14 +229,14 @@ ps1 = f"""
   <img src="{u('logo_crema')}" alt="" style="height:110px">
 </div>
 <h2 class="yp-display" style="position:absolute;left:96px;top:190px;margin:0;font-size:190px;line-height:.88;color:var(--crema)">Choco<br>chips</h2>
-<div style="position:absolute;left:250px;top:560px">{galleta(640)}</div>
+<div style="position:absolute;left:200px;top:520px">{foto("foto_choco",736)}</div>
 <span class="yp-precio" style="position:absolute;right:96px;top:520px;width:230px;height:230px;border-width:7px"><span><b style="font-size:60px">2,80 €</b><small style="font-size:22px">la galleta</small></span></span>
 <p class="yp-mano" style="position:absolute;left:96px;bottom:150px;margin:0;font-size:64px;color:var(--sol);transform:rotate(-6deg)">¡recién horneada!</p>
 <p class="yp-rotulo" style="position:absolute;left:96px;right:96px;bottom:72px;margin:0;font-size:26px;color:var(--crema);opacity:.85">Urban Express · Café &amp; galletas</p>
 """
 ps2 = f"""
 <div style="position:absolute;inset:0 0 auto 0;height:760px;background:var(--azul);border-radius:0 0 var(--radio-l) var(--radio-l)"></div>
-<div style="position:absolute;left:220px;top:120px">{galleta(640)}</div>
+<div style="position:absolute;left:170px;top:80px">{foto("foto_lotus",736)}</div>
 <img src="{u('sol_sorpresa')}" alt="" style="position:absolute;right:70px;top:70px;width:220px;transform:rotate(10deg)">
 <span class="yp-tag yp-tag--granate" style="position:absolute;left:96px;top:96px;font-size:30px;padding:12px 28px;transform:rotate(-5deg)">Nuevo sabor</span>
 <h2 class="yp-display" style="position:absolute;left:96px;top:820px;margin:0;font-size:200px;line-height:.9;color:var(--granate)">Lotus</h2>
@@ -288,7 +293,8 @@ def stack(word, n, color, outline):
     return "".join(out)
 pt1 = f"""
 <div style="position:absolute;left:-30px;top:90px">{stack('GALLETAS', 5, 'var(--crema)', 'var(--sol)')}</div>
-<div style="position:absolute;left:300px;top:390px;transform:rotate(-10deg)">{galleta(480)}</div>
+<div style="position:absolute;left:180px;top:390px;transform:rotate(-10deg)">{foto("foto_choco",552)}</div>
+<div style="position:absolute;left:460px;top:520px;transform:rotate(10deg)">{foto("foto_pistacho",552)}</div>
 <div style="position:absolute;left:0;right:0;bottom:0;height:200px;background:var(--granate-hondo);display:flex;align-items:center;justify-content:space-between;padding:0 96px"><span class="yp-rotulo" style="font-size:34px;color:var(--crema)">Artesanas · todos los días</span><img src="{u('logo_crema')}" alt="" style="height:110px"></div>
 """
 pt2 = f"""
@@ -350,7 +356,7 @@ h2 = f"""
 <p class="yp-rotulo" style="position:absolute;left:0;right:0;top:260px;margin:0;text-align:center;font-size:44px;color:var(--sol)">Pregunta seria</p>
 <h2 class="yp-display" style="position:absolute;left:96px;right:96px;top:340px;margin:0;text-align:center;font-size:150px;line-height:.92;color:var(--crema)">¿Equipo<br>choco o<br>equipo<br>Lotus?</h2>
 <div style="position:absolute;left:96px;right:96px;top:1080px;display:flex;justify-content:center;gap:60px">
-  <div style="transform:rotate(-8deg)">{galleta(340)}</div><div style="transform:rotate(10deg)">{galleta(340)}</div>
+  <div style="transform:rotate(-8deg)">{foto("foto_choco",391)}</div><div style="transform:rotate(10deg)">{foto("foto_lotus",391)}</div>
 </div>
 <div style="position:absolute;left:150px;right:150px;top:1500px;height:150px;border-radius:var(--radio-pill);background:var(--crema);display:grid;place-items:center">
   <span class="yp-rotulo" style="font-size:36px;color:var(--tinta-suave)">Aquí va la encuesta</span>
@@ -388,7 +394,7 @@ C["Carta"] = ('<!-- @dsCard group="Redes" height=470 subtitle="Carta de café y 
   <h2>Carta café</h2><p class="sub">Urban Express · El Yopal</p>
   <ul>{filas}</ul>
   <h3>Galletas artesanas</h3>
-  <ul><li><span>Choco chips · Oreo · Lotus</span><i></i><b>2,80 €</b></li></ul>
+  <ul><li><span>Choco chips · Pistacho · Lotus</span><i></i><b>2,80 €</b></li></ul>
   <p class="nota">¿café + galleta? pregúntanos por el combo</p>
 </div>""", """# Carta
 

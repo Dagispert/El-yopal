@@ -9,4 +9,4 @@ Tarjeta para la web y la carta digital: foto del producto sobre un fondo de colo
 - Opcional: una `Etiqueta` arriba a la izquierda.
 
 ## Reglas
-Fondo `superficie-alt`, `radio-m`, `sombra-suave`. La galleta dibujada es un marcador: sustitúyela por la foto real en cuanto la tengas.
+Fondo `superficie-alt`, `radio-m`, `sombra-suave`. Las galletas son fotos reales recortadas del grupo **Productos**.

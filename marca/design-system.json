@@ -1,0 +1,372 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-25T06:40:00Z"
+ },
+ "title": "El Yopal",
+ "namespace": "ElYopal",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Mascota",
+  "Productos",
+  "Ilustraciones",
+  "Fotos"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "logotipo-granate.svg",
+    "logotipo-crema.svg",
+    "logotipo-tinta.svg",
+    "bloque-granate.svg",
+    "bloque-crema.svg",
+    "avatar-perfil.svg",
+    "icono-pequeno.svg"
+   ],
+   "files": {
+    "logotipo-granate.svg": {
+     "name": "logotipo-granate.svg",
+     "blob": "14e119fe25db84bd279e3d1483998cdb",
+     "size": 26027,
+     "type": "image/svg+xml"
+    },
+    "logotipo-crema.svg": {
+     "name": "logotipo-crema.svg",
+     "blob": "e6bd11abc0ef6264dc6e882ce14cad11",
+     "size": 26027,
+     "type": "image/svg+xml"
+    },
+    "logotipo-tinta.svg": {
+     "name": "logotipo-tinta.svg",
+     "blob": "821369b3fbc76aa387486f26bc18b3dc",
+     "size": 26027,
+     "type": "image/svg+xml"
+    },
+    "bloque-granate.svg": {
+     "name": "bloque-granate.svg",
+     "blob": "ad06c551c11b64a079e945c1fa9f281d",
+     "size": 54665,
+     "type": "image/svg+xml"
+    },
+    "bloque-crema.svg": {
+     "name": "bloque-crema.svg",
+     "blob": "6c9291e9a1d67a9167adf8be432503e5",
+     "size": 54665,
+     "type": "image/svg+xml"
+    },
+    "avatar-perfil.svg": {
+     "name": "avatar-perfil.svg",
+     "blob": "7d21f01b159d698cac9b1642b2665c5e",
+     "size": 26104,
+     "type": "image/svg+xml"
+    },
+    "icono-pequeno.svg": {
+     "name": "icono-pequeno.svg",
+     "blob": "8f9d418b4718c59eec589a254b3cd9ed",
+     "size": 1869,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Mascota": {
+   "name": "Mascota",
+   "tile": "m",
+   "order": [
+    "solete-feliz.svg",
+    "solete-guino.svg",
+    "solete-sorpresa.svg",
+    "solete-tinta.svg",
+    "solete-asomando.svg"
+   ],
+   "files": {
+    "solete-feliz.svg": {
+     "name": "solete-feliz.svg",
+     "blob": "6ed061dfa0f9ef08f29f71b433321930",
+     "size": 1772,
+     "type": "image/svg+xml"
+    },
+    "solete-guino.svg": {
+     "name": "solete-guino.svg",
+     "blob": "afcb9592b8df9e56acb7c77c98772cc5",
+     "size": 1764,
+     "type": "image/svg+xml"
+    },
+    "solete-sorpresa.svg": {
+     "name": "solete-sorpresa.svg",
+     "blob": "197caebd84a252d8d9feaf351c3895d2",
+     "size": 1803,
+     "type": "image/svg+xml"
+    },
+    "solete-tinta.svg": {
+     "name": "solete-tinta.svg",
+     "blob": "887e1aa1a7c46675f44622526c79a1ed",
+     "size": 1780,
+     "type": "image/svg+xml"
+    },
+    "solete-asomando.svg": {
+     "name": "solete-asomando.svg",
+     "blob": "427ad19ae5098cc91368c6fb2d4a6726",
+     "size": 1245,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Fotos": {
+   "name": "Fotos",
+   "tile": "l",
+   "order": [
+    "kiosco-fachada.jpg",
+    "kiosco-mostrador.jpg",
+    "kiosco-revistas.jpg"
+   ],
+   "files": {
+    "kiosco-fachada.jpg": {
+     "name": "kiosco-fachada.jpg",
+     "blob": "ae22d6c2f49cda4472a73a1336a876ab",
+     "size": 489557,
+     "type": "image/jpeg"
+    },
+    "kiosco-mostrador.jpg": {
+     "name": "kiosco-mostrador.jpg",
+     "blob": "9fc953f2f8cc23dcf35532c2226e537e",
+     "size": 336661,
+     "type": "image/jpeg"
+    },
+    "kiosco-revistas.jpg": {
+     "name": "kiosco-revistas.jpg",
+     "blob": "59e3ba07b8e7fe687162cbaa84f282fb",
+     "size": 235330,
+     "type": "image/jpeg"
+    }
+   }
+  },
+  "Ilustraciones": {
+   "name": "Ilustraciones",
+   "tile": "m",
+   "order": [
+    "kiosco-pegatina.svg",
+    "vaso-pegatina.svg",
+    "galleta-pegatina.svg",
+    "revistas-pegatina.svg",
+    "lata-pegatina.svg",
+    "bolsa-snacks-pegatina.svg",
+    "pizarra-pegatina.svg",
+    "solete-linea-pegatina.svg",
+    "kiosco-linea.svg",
+    "vaso-linea.svg",
+    "galleta-linea.svg",
+    "revistas-linea.svg",
+    "lata-linea.svg",
+    "bolsa-snacks-linea.svg",
+    "pizarra-linea.svg",
+    "solete-linea-linea.svg",
+    "patron.png"
+   ],
+   "files": {
+    "kiosco-pegatina.svg": {
+     "name": "kiosco-pegatina.svg",
+     "blob": "128ec8003674d3f5eb887b7bbb040c9e",
+     "size": 34113,
+     "type": "image/svg+xml"
+    },
+    "vaso-pegatina.svg": {
+     "name": "vaso-pegatina.svg",
+     "blob": "5dc81a53193e5c256f4936b02d8dcac1",
+     "size": 23145,
+     "type": "image/svg+xml"
+    },
+    "galleta-pegatina.svg": {
+     "name": "galleta-pegatina.svg",
+     "blob": "1e75ecdedf9aa836c479381a5e0e5744",
+     "size": 16794,
+     "type": "image/svg+xml"
+    },
+    "revistas-pegatina.svg": {
+     "name": "revistas-pegatina.svg",
+     "blob": "62a3e9df3408cdb671c7224191bc98b3",
+     "size": 26932,
+     "type": "image/svg+xml"
+    },
+    "lata-pegatina.svg": {
+     "name": "lata-pegatina.svg",
+     "blob": "9ac560b16fc73899a624b6b9cbe6e29e",
+     "size": 18842,
+     "type": "image/svg+xml"
+    },
+    "bolsa-snacks-pegatina.svg": {
+     "name": "bolsa-snacks-pegatina.svg",
+     "blob": "58660acd49766ebf44b73e90c291aa86",
+     "size": 16867,
+     "type": "image/svg+xml"
+    },
+    "pizarra-pegatina.svg": {
+     "name": "pizarra-pegatina.svg",
+     "blob": "225b1a4b380139cf3e77a9440cc9bdc6",
+     "size": 18533,
+     "type": "image/svg+xml"
+    },
+    "solete-linea-pegatina.svg": {
+     "name": "solete-linea-pegatina.svg",
+     "blob": "add4252843b6bf4d1ba1721343eaa2bb",
+     "size": 13019,
+     "type": "image/svg+xml"
+    },
+    "kiosco-linea.svg": {
+     "name": "kiosco-linea.svg",
+     "blob": "cc5ec4cc44567ec8a35860ccceaa0a5e",
+     "size": 14064,
+     "type": "image/svg+xml"
+    },
+    "vaso-linea.svg": {
+     "name": "vaso-linea.svg",
+     "blob": "7ee960d9064343daff9dba977d9cb542",
+     "size": 9677,
+     "type": "image/svg+xml"
+    },
+    "galleta-linea.svg": {
+     "name": "galleta-linea.svg",
+     "blob": "952e2974f0b367a4a3b6d472a702736c",
+     "size": 7075,
+     "type": "image/svg+xml"
+    },
+    "revistas-linea.svg": {
+     "name": "revistas-linea.svg",
+     "blob": "70566e9f9b54df9f604d2c8802e05c71",
+     "size": 10592,
+     "type": "image/svg+xml"
+    },
+    "lata-linea.svg": {
+     "name": "lata-linea.svg",
+     "blob": "33e2af8433fe8637ff440a5a0310f621",
+     "size": 7652,
+     "type": "image/svg+xml"
+    },
+    "bolsa-snacks-linea.svg": {
+     "name": "bolsa-snacks-linea.svg",
+     "blob": "1bd876c1954dd27c9b8bb2e762fc7b96",
+     "size": 6852,
+     "type": "image/svg+xml"
+    },
+    "pizarra-linea.svg": {
+     "name": "pizarra-linea.svg",
+     "blob": "460873b5954d2ebaa9d22ea7c2e7b134",
+     "size": 8062,
+     "type": "image/svg+xml"
+    },
+    "solete-linea-linea.svg": {
+     "name": "solete-linea-linea.svg",
+     "blob": "868b01ee751f50c9631b4bb390744a56",
+     "size": 5844,
+     "type": "image/svg+xml"
+    },
+    "patron.png": {
+     "name": "patron.png",
+     "blob": "0e88a4de6d0033abbb01a34a2a697bc8",
+     "size": 432888,
+     "type": "image/png"
+    }
+   }
+  },
+  "Productos": {
+   "name": "Productos",
+   "tile": "m",
+   "order": [
+    "base-cartel-sol.png",
+    "base-cartel-crema.jpg",
+    "galleta-foto.webp",
+    "galleta-lotus.webp",
+    "galleta-pistacho.webp",
+    "vaso-foto.png",
+    "bebida-lata.webp",
+    "snack-bolsa.png",
+    "chocolatina.png",
+    "kiosco-interior.webp",
+    "sombra-suave.png"
+   ],
+   "files": {
+    "base-cartel-sol.png": {
+     "name": "base-cartel-sol.png",
+     "blob": "3e1f715bb2d478250a38e382cb51c10e",
+     "size": 22972,
+     "type": "image/png"
+    },
+    "base-cartel-crema.jpg": {
+     "name": "base-cartel-crema.jpg",
+     "blob": "1eb226176b752dc2c0e982243efb73a0",
+     "size": 1516760,
+     "type": "image/jpeg"
+    },
+    "galleta-foto.webp": {
+     "name": "galleta-foto.webp",
+     "blob": "4de3e3dd09b5ac8d7b53ca01fa25f5e1",
+     "size": 513178,
+     "type": "image/webp"
+    },
+    "vaso-foto.png": {
+     "name": "vaso-foto.png",
+     "blob": "04fdced2712de2a43dad3af09e0cc92b",
+     "size": 991776,
+     "type": "image/png"
+    },
+    "bebida-lata.webp": {
+     "name": "bebida-lata.webp",
+     "blob": "6556592385196b90654f47260b782ddd",
+     "size": 39682,
+     "type": "image/webp"
+    },
+    "snack-bolsa.png": {
+     "name": "snack-bolsa.png",
+     "blob": "ec0ab3ca55fbc39bad76215c585c6374",
+     "size": 137975,
+     "type": "image/png"
+    },
+    "chocolatina.png": {
+     "name": "chocolatina.png",
+     "blob": "fa664181ec26e58af3417791937f562b",
+     "size": 501344,
+     "type": "image/png"
+    },
+    "kiosco-interior.webp": {
+     "name": "kiosco-interior.webp",
+     "blob": "7483013bb245a9897add3c2d5acbb78a",
+     "size": 483766,
+     "type": "image/webp"
+    },
+    "sombra-suave.png": {
+     "name": "sombra-suave.png",
+     "blob": "31868a3fa23be37d206e4c962fd41703",
+     "size": 64533,
+     "type": "image/png"
+    },
+    "galleta-lotus.webp": {
+     "name": "galleta-lotus.webp",
+     "blob": "4b3dc99ce4514d1c86a3762ee30b615e",
+     "size": 538054,
+     "type": "image/webp"
+    },
+    "galleta-pistacho.webp": {
+     "name": "galleta-pistacho.webp",
+     "blob": "b17dc342c0e2c293794f09f275cc7952",
+     "size": 964044,
+     "type": "image/webp"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-01T10:30:00Z",
+  "via": "Claude Code",
+  "note": "Posts con fotos reales de galletas (choco, Lotus, pistacho)"
+ }
+}
