@@ -1,0 +1,1129 @@
+<title>Estudio El Yopal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@400;500;600;700;800&family=Sansita:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --granate: #8C1D2F; --hondo: #4A0E18; --crema: #FFF4E2; --sol: #FFC83D; --azul: #6F8FCF;
+    --tinta: #2B1014; --suave: #6E4A4F; --linea: #E8DCD0; --borde-campo: #B5A394;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FFFFFF; color: var(--tinta); font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.4; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--granate); outline-offset: 2px; }
+
+  #app {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px;
+    height: 100vh; height: 100dvh; background: #FFFFFF;
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+  }
+  h1, h2, h3 { font-family: Sansita, Georgia, serif; font-weight: 900; color: var(--granate); margin: 0; line-height: 1.1; }
+
+  /* Barra lateral */
+  #barra { border-right: 1px solid var(--linea); overflow-y: auto; padding: 18px 14px 24px; display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  #logo { display: block; width: 150px; height: auto; margin: 0 0 2px 4px; }
+  .grupo h2 { font-size: 18px; margin: 0 0 8px 4px; }
+  .grupo ul, .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .plantilla {
+    width: 100%; text-align: left; background: #FFFFFF; border: 1px solid transparent; border-radius: 8px;
+    padding: 9px 12px; font-weight: 700; font-size: 15px; color: var(--tinta);
+  }
+  .plantilla:hover { background: var(--crema); }
+  .plantilla[aria-pressed="true"] { background: var(--granate); color: var(--crema); }
+  .mini-ayuda { font-size: 13px; color: var(--suave); margin: 6px 4px 0; }
+
+  .fotos-grupo { margin: 8px 0 0; }
+  .fotos-grupo h3 { font-family: Figtree, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 0 0 6px 4px; }
+  .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .miniatura { position: relative; }
+  .miniatura > button.elegir {
+    display: block; width: 100%; aspect-ratio: 1; padding: 3px; background: var(--crema);
+    border: 3px solid transparent; border-radius: 8px;
+  }
+  .miniatura > button.elegir[aria-pressed="true"] { border-color: var(--granate); }
+  .miniatura img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .miniatura .borrar {
+    position: absolute; top: -4px; right: -4px; width: 24px; height: 24px; border-radius: 50%;
+    background: #FFFFFF; border: 1.5px solid var(--granate); color: var(--granate); font-weight: 800; line-height: 1; padding: 0; font-size: 15px;
+  }
+  .confirmar { margin-top: 8px; padding: 10px; border: 1px solid var(--linea); border-radius: 8px; background: var(--crema); font-size: 14px; }
+  .confirmar p { margin: 0 0 8px; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn { border: 2px solid var(--granate); border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 16px; background: #FFFFFF; color: var(--granate); }
+  .btn:hover { background: var(--crema); }
+  .btn-primario { background: var(--granate); color: var(--crema); }
+  .btn-primario:hover { background: var(--hondo); border-color: var(--hondo); }
+  .btn[disabled] { opacity: .6; cursor: default; }
+  .btn-peq { padding: 6px 10px; font-size: 14px; border-radius: 8px; }
+  .btn-texto { background: none; border: 0; padding: 4px 2px; font-size: 14px; font-weight: 700; color: var(--granate); text-decoration: underline; }
+
+  .diseno { border: 1px solid var(--linea); border-radius: 8px; padding: 8px 10px; }
+  .diseno .nombre { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+  .diseno .tipo { font-size: 13px; color: var(--suave); }
+  .diseno .acciones { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+
+  /* Vista previa */
+  #vista { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; min-width: 0; min-height: 0; overflow: auto; }
+  #lienzo { display: block; background: #FFFFFF; border: 1px solid var(--linea); box-shadow: 0 2px 14px rgba(74, 14, 24, .12); max-width: 100%; }
+  #medida { margin: 12px 0 0; font-size: 14px; color: var(--suave); text-align: center; }
+
+  /* Formulario */
+  #panel { border-left: 1px solid var(--linea); overflow-y: auto; padding: 18px 18px 28px; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+  #panel h1 { font-size: 26px; }
+  #formulario { display: flex; flex-direction: column; gap: 14px; }
+  .campo label, .campo legend { display: block; font-weight: 700; font-size: 14px; margin: 0 0 4px; padding: 0; }
+  .campo input[type="text"], .campo textarea, .campo select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--tinta); background: #FFFFFF;
+    border: 2px solid var(--borde-campo); border-radius: 8px; padding: 8px 10px;
+  }
+  .campo textarea { resize: vertical; min-height: 78px; }
+  .campo input[type="range"] { width: 100%; accent-color: var(--granate); }
+  .campo fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .ayuda { font-size: 13px; color: var(--suave); margin: 4px 0 0; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg label.op { position: relative; margin: 0; }
+  .seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .seg span { display: block; padding: 8px 12px; border: 2px solid var(--borde-campo); border-radius: 8px; font-weight: 700; font-size: 15px; background: #FFFFFF; }
+  .seg input:checked + span { background: var(--granate); color: var(--crema); border-color: var(--granate); }
+  .seg input:focus-visible + span { outline: 3px solid var(--granate); outline-offset: 2px; }
+  .slot-fila { display: flex; gap: 8px; align-items: center; }
+  .slot-mini { flex: none; width: 52px; height: 52px; padding: 3px; background: var(--crema); border: 3px solid var(--borde-campo); border-radius: 8px; }
+  .slot-mini[aria-pressed="true"] { border-color: var(--granate); }
+  .slot-mini img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  #acciones { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--linea); }
+  #acciones .par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #acciones .btn { width: 100%; }
+  #guardar-caja { border: 1px solid var(--linea); background: var(--crema); border-radius: 8px; padding: 10px; }
+  #guardar-caja input { width: 100%; font: inherit; font-size: 16px; border: 2px solid var(--borde-campo); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #FFFFFF; }
+  #guardar-caja label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; }
+  #nota-local { font-size: 13px; color: var(--suave); margin: 0; }
+
+  #aviso { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--tinta); color: var(--crema); padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; max-width: min(92vw, 460px); z-index: 10; }
+
+  @media (max-width: 899px) {
+    #app { display: block; height: auto; }
+    #barra { border-right: 0; border-bottom: 1px solid var(--linea); overflow: visible; }
+    .rejilla { grid-template-columns: repeat(auto-fill, 72px); }
+    #vista { overflow: visible; padding: 16px; }
+    #panel { border-left: 0; border-top: 1px solid var(--linea); overflow: visible; }
+  }
+</style>
+
+<div id="app">
+  <aside id="barra" aria-label="Plantillas y biblioteca">
+    <img id="logo" alt="El Yopal">
+    <nav aria-label="Plantillas">
+      <div class="grupo">
+        <h2>Instagram</h2>
+        <ul id="lista-instagram"></ul>
+      </div>
+      <div class="grupo" style="margin-top:18px">
+        <h2>Carteles</h2>
+        <ul id="lista-carteles"></ul>
+      </div>
+    </nav>
+    <section class="grupo" id="sec-disenos" aria-labelledby="t-disenos">
+      <h2 id="t-disenos">Mis diseños</h2>
+      <ul class="lista" id="lista-disenos"></ul>
+      <p class="mini-ayuda" id="sin-disenos">Aún no has guardado ninguno.</p>
+    </section>
+    <section class="grupo" id="sec-fotos" aria-labelledby="t-fotos">
+      <h2 id="t-fotos">Mis fotos</h2>
+      <div class="fotos-grupo">
+        <h3>De la marca</h3>
+        <div class="rejilla" id="fotos-marca"></div>
+      </div>
+      <div class="fotos-grupo" id="grupo-subidas" hidden>
+        <h3>Subidas por ti</h3>
+        <div class="rejilla" id="fotos-subidas"></div>
+      </div>
+      <div class="confirmar" id="confirmar-foto" hidden>
+        <p id="confirmar-foto-texto"></p>
+        <div class="fila">
+          <button type="button" class="btn btn-peq btn-primario" id="foto-borrar-si">Borrar</button>
+          <button type="button" class="btn btn-peq" id="foto-borrar-no">Cancelar</button>
+        </div>
+      </div>
+      <div id="subir-caja" style="margin-top:10px">
+        <button type="button" class="btn btn-peq" id="btn-subir">Subir foto</button>
+        <input type="file" id="archivo-foto" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <p class="mini-ayuda">Mejor PNG sin fondo.</p>
+      </div>
+    </section>
+  </aside>
+
+  <main id="vista" aria-label="Vista previa">
+    <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa de la pieza"></canvas>
+    <p id="medida"></p>
+  </main>
+
+  <section id="panel" aria-labelledby="titulo-plantilla">
+    <h1 id="titulo-plantilla">Producto</h1>
+    <form id="formulario" onsubmit="return false" autocomplete="off"></form>
+    <div id="acciones">
+      <button type="button" class="btn btn-primario" id="btn-descargar">Descargar PNG</button>
+      <div class="par">
+        <button type="button" class="btn" id="btn-guardar">Guardar diseño</button>
+        <button type="button" class="btn" id="btn-restablecer">Restablecer</button>
+      </div>
+      <div id="guardar-caja" hidden>
+        <label for="nombre-diseno">Nombre del diseño</label>
+        <input type="text" id="nombre-diseno" maxlength="40">
+        <div class="fila">
+          <button type="button" class="btn btn-peq btn-primario" id="guardar-ok">Guardar</button>
+          <button type="button" class="btn btn-peq" id="guardar-no">Cancelar</button>
+        </div>
+      </div>
+      <p id="nota-local" hidden>Abre el estudio en claude.ai para guardar y descargar.</p>
+    </div>
+  </section>
+</div>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+
+<script>
+{
+const ASSETS = { logo_crema:"/_blob/ce67ca8b61832f086c14ded4264e2327", logo_granate:"/_blob/36ffed6399f34c40a4c592fa76099164", logo_tinta:"/_blob/ae5a353a4901d1c03538f108a8679301", solete_feliz:"/_blob/6b888c767353b889c1c0e9a864fcc116", solete_guino:"/_blob/ed56af21ad6295ae8a948e64327f49cb", solete_sorpresa:"/_blob/ffc7e132fb89ece90745fcfa289491ed", solete_tinta:"/_blob/f0a5923b546aa4eb5baf986d96ae6e1f", base_sol:"/_blob/e83ded70b685966749d1271eed7799bf", base_crema:"/_blob/7f54e261fe704e60ccfe958f5f0d55d6", galleta_choco:"/_blob/cae45473f473866a32bb0223fb3c54fa", galleta_lotus:"/_blob/dae3789ffa02289be7994442e1a5a0dc", galleta_pistacho:"/_blob/8b6503f8000e7ab73a76859a968c460f", vaso:"/_blob/aba41149c7fc100c8a116f3d2a05f206", lata:"/_blob/9401cf14adf6114df69ee643cf63487f", snack:"/_blob/10d6f6b8fe48fb8d0083d6964db0b499", chocolatina:"/_blob/cb044958fc45dc43f1fc804d2d2df8e3" };
+
+const $ = (id) => document.getElementById(id);
+const C = { granate: '#8C1D2F', hondo: '#4A0E18', crema: '#FFF4E2', sol: '#FFC83D', azul: '#6F8FCF', tinta: '#2B1014', suave: '#6E4A4F' };
+const FD = (s) => `900 ${s}px Sansita, Georgia, serif`;
+const FT = (w, s) => `${w} ${s}px Figtree, system-ui, sans-serif`;
+const FM = (s) => `${s}px "Caveat Brush", cursive`;
+const RAD = Math.PI / 180;
+
+/* ---------- Utilidades de texto ---------- */
+function medir(ctx, font, ls) { ctx.font = font; ctx.letterSpacing = (ls || 0) + 'px'; }
+function ancho(ctx, t, font, ls) { medir(ctx, font, ls); return ctx.measureText(t).width - (ls || 0); }
+function metricas(ctx, font) {
+  medir(ctx, font, 0);
+  const m = ctx.measureText('Hxgé');
+  const fa = m.fontBoundingBoxAscent != null ? m.fontBoundingBoxAscent : m.actualBoundingBoxAscent;
+  const fd = m.fontBoundingBoxDescent != null ? m.fontBoundingBoxDescent : m.actualBoundingBoxDescent;
+  return { fa, fd, h: fa + fd };
+}
+/* Línea base como la calcula CSS: caja de alto lh que empieza en top */
+function baseCss(top, lh, m) { return top + (lh - m.h) / 2 + m.fa; }
+
+function texto(ctx, t, x, base, o) {
+  if (!t) return 0;
+  ctx.save();
+  medir(ctx, o.font, o.ls);
+  const w = ctx.measureText(t).width - (o.ls || 0);
+  const sx = o.maxW && w > o.maxW ? o.maxW / w : 1;
+  const al = o.align || 'left';
+  const x0 = al === 'center' ? -w / 2 : al === 'right' ? -w : 0;
+  ctx.translate(x, base);
+  ctx.scale(sx, 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  if (o.alpha != null) ctx.globalAlpha = o.alpha;
+  if (o.stroke) {
+    ctx.strokeStyle = o.color; ctx.lineWidth = o.stroke; ctx.lineJoin = 'miter'; ctx.miterLimit = 2;
+    ctx.strokeText(t, x0, 0);
+  } else {
+    ctx.fillStyle = o.color;
+    ctx.fillText(t, x0, 0);
+  }
+  ctx.restore();
+  return w * sx;
+}
+/* Tamaño más grande (de max a min) con el que el texto cabe en una línea */
+function ajustar(ctx, t, fontFn, maxW, max, min, lsEm) {
+  let s = max;
+  while (s > min && ancho(ctx, t, fontFn(s), (lsEm || 0) * s) > maxW) s -= 2;
+  return Math.max(s, min);
+}
+function voraz(ctx, palabras, font, maxW) {
+  const L = [];
+  let l = '';
+  palabras.forEach((p) => {
+    if (!l) { l = p; return; }
+    if (ancho(ctx, l + ' ' + p, font, 0) <= maxW) l += ' ' + p; else { L.push(l); l = p; }
+  });
+  if (l) L.push(l);
+  return L;
+}
+/* Parte el texto en líneas y baja el tamaño hasta que cabe */
+function envolver(ctx, t, fontFn, o) {
+  const pal = String(t || '').trim().split(/\s+/).filter(Boolean);
+  if (!pal.length) return { size: o.max, lines: [] };
+  for (let s = o.max; s >= o.min; s -= 2) {
+    const L = voraz(ctx, pal, fontFn(s), o.maxW);
+    const cabe = L.length <= o.maxLines && L.every((l) => ancho(ctx, l, fontFn(s), 0) <= o.maxW) && (!o.maxH || L.length * s * o.lh <= o.maxH);
+    if (cabe) return { size: s, lines: L };
+  }
+  let L = voraz(ctx, pal, fontFn(o.min), o.maxW);
+  if (L.length > o.maxLines) L = L.slice(0, o.maxLines - 1).concat(L.slice(o.maxLines - 1).join(' '));
+  return { size: o.min, lines: L };
+}
+function lineas(ctx, r, fontFn, x, top, lh, o) {
+  const m = metricas(ctx, fontFn(r.size));
+  r.lines.forEach((l, i) => {
+    texto(ctx, l, x, baseCss(top + i * lh * r.size, lh * r.size, m), Object.assign({ font: fontFn(r.size) }, o));
+  });
+}
+
+/* ---------- Normalización de precios ---------- */
+function formatoPrecio(ent, dec) {
+  if (dec === undefined || dec === '') return ent + ' €';
+  return ent + ',' + (dec.length === 1 ? dec + '0' : dec) + ' €';
+}
+function normTitular(v) {
+  return String(v == null ? '' : v).replace(/(\d+)(?:[.,](\d{1,2}))?\s*€/g, (m, e, d) => formatoPrecio(e, d));
+}
+function normPrecio(v) {
+  const s = String(v == null ? '' : v).trim();
+  const m = s.match(/^(\d+)(?:[.,](\d{1,2}))?\s*(?:€|eur|euros?)?$/i);
+  return m ? formatoPrecio(m[1], m[2]) : normTitular(s);
+}
+
+/* ---------- Imágenes ---------- */
+const imgs = new Map();
+const cargando = new Set();
+let faltan = false;
+function img(src) {
+  if (!src) return null;
+  let e = imgs.get(src);
+  if (!e) {
+    e = { img: new Image(), ok: false, fail: false };
+    const p = new Promise((res) => {
+      e.img.onload = () => { e.ok = true; res(); pedir(); };
+      e.img.onerror = () => { e.fail = true; res(); };
+    });
+    cargando.add(p);
+    p.then(() => cargando.delete(p));
+    e.img.src = src;
+    imgs.set(src, e);
+  }
+  if (e.ok) return e.img;
+  if (!e.fail) faltan = true;
+  return null;
+}
+const bbCache = new Map();
+function bbox(im) {
+  if (bbCache.has(im)) return bbCache.get(im);
+  let r = { x0: 0, y0: 0, x1: 1, y1: 1 };
+  try {
+    const s = 64, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0, s, s);
+    const d = g.getImageData(0, 0, s, s).data;
+    let x0 = s, y0 = s, x1 = -1, y1 = -1;
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      if (d[(y * s + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 >= 0) r = { x0: x0 / s, y0: y0 / s, x1: (x1 + 1) / s, y1: (y1 + 1) / s };
+  } catch (e) { /* lienzo bloqueado: se usa la caja entera */ }
+  bbCache.set(im, r);
+  return r;
+}
+/* Dibuja la imagen "contain" dentro de una caja, con giro y escala desde el centro */
+function foto(ctx, im, x, y, w, h, deg, esc) {
+  if (!im) return null;
+  const r = Math.min(w / im.naturalWidth, h / im.naturalHeight) * (esc || 1);
+  const dw = im.naturalWidth * r, dh = im.naturalHeight * r;
+  const cx = x + w / 2, cy = y + h / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((deg || 0) * RAD);
+  ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+  return { cx, cy, dw, dh, deg: deg || 0 };
+}
+function sombra(ctx, im, d) {
+  if (!im || !d) return;
+  const b = bbox(im);
+  const ox = d.dw * ((b.x0 + b.x1) / 2 - 0.5);
+  const oy = d.dh * (b.y1 - 0.5);
+  const rot = d.deg * RAD;
+  const px = d.cx + ox * Math.cos(rot) - oy * Math.sin(rot);
+  const py = d.cy + ox * Math.sin(rot) + oy * Math.cos(rot);
+  const rx = Math.max(40, d.dw * (b.x1 - b.x0) * 0.62);
+  const ry = Math.max(14, rx * 0.16);
+  ctx.save();
+  ctx.translate(px, py - ry * 0.25);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, 'rgba(74,14,24,.25)');
+  g.addColorStop(0.55, 'rgba(74,14,24,.15)');
+  g.addColorStop(1, 'rgba(74,14,24,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function logo(ctx, clave, xDer, y, h) {
+  const im = img(ASSETS[clave]);
+  const w = im ? h * im.naturalWidth / im.naturalHeight : h * 1.96;
+  if (im) ctx.drawImage(im, xDer - w, y, w, h);
+  return w;
+}
+function logoIzq(ctx, clave, x, y, h) {
+  const im = img(ASSETS[clave]);
+  const w = im ? h * im.naturalWidth / im.naturalHeight : h * 1.96;
+  if (im) ctx.drawImage(im, x, y, w, h);
+  return w;
+}
+function girar(ctx, cx, cy, deg, fn) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * RAD); ctx.translate(-cx, -cy); fn(); ctx.restore();
+}
+function rrect(ctx, x, y, w, h, r) {
+  const t = typeof r === 'number' ? [r, r, r, r] : r; // tl, tr, br, bl
+  ctx.beginPath();
+  ctx.moveTo(x + t[0], y);
+  ctx.lineTo(x + w - t[1], y); ctx.arcTo(x + w, y, x + w, y + t[1], t[1]);
+  ctx.lineTo(x + w, y + h - t[2]); ctx.arcTo(x + w, y + h, x + w - t[2], y + h, t[2]);
+  ctx.lineTo(x + t[3], y + h); ctx.arcTo(x, y + h, x, y + h - t[3], t[3]);
+  ctx.lineTo(x, y + t[0]); ctx.arcTo(x, y, x + t[0], y, t[0]);
+  ctx.closePath();
+}
+function circulo(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function rotulo(t) { return String(t || '').toLocaleUpperCase('es'); }
+
+/* Pegatina de precio: círculo sol, borde blanco y sombra dura */
+function pegatinaPrecio(ctx, cx, cy, inner, deg, precio, size, sub) {
+  const R = inner / 2 + 7;
+  girar(ctx, cx, cy, deg, () => {
+    ctx.fillStyle = C.hondo; circulo(ctx, cx + 4, cy + 5, R);
+    ctx.fillStyle = '#FFFFFF'; circulo(ctx, cx, cy, R);
+    ctx.fillStyle = C.sol; circulo(ctx, cx, cy, inner / 2);
+    const s = ajustar(ctx, precio, FD, inner * 0.8, size, 24, 0);
+    const mp = metricas(ctx, FD(s));
+    if (sub) {
+      const ss = ajustar(ctx, sub, (z) => FT(700, z), inner * 0.7, 22, 11, 0.08);
+      const ms = metricas(ctx, FT(700, ss));
+      const total = s + ms.h, top = cy - total / 2;
+      texto(ctx, precio, cx, baseCss(top, s, mp), { font: FD(s), color: C.hondo, align: 'center' });
+      texto(ctx, sub, cx, baseCss(top + s, ms.h, ms), { font: FT(700, ss), color: C.hondo, align: 'center', ls: 0.08 * ss });
+    } else {
+      texto(ctx, precio, cx, baseCss(cy - s / 2, s, mp), { font: FD(s), color: C.hondo, align: 'center' });
+    }
+  });
+}
+/* Etiqueta en píldora, con giro desde su centro */
+function pildora(ctx, x, y, deg, t, size, bg, fg) {
+  const font = FT(700, size), ls = 0.08 * size;
+  const m = metricas(ctx, font);
+  const w = ancho(ctx, t, font, ls) + 60, h = m.h + 28;
+  girar(ctx, x + w / 2, y + h / 2, deg, () => {
+    ctx.fillStyle = bg; rrect(ctx, x, y, w, h, h / 2); ctx.fill();
+    ctx.strokeStyle = C.hondo; ctx.lineWidth = 2; rrect(ctx, x + 1, y + 1, w - 2, h - 2, h / 2 - 1); ctx.stroke();
+    texto(ctx, t, x + 30, y + 14 + m.fa, { font, color: fg, ls });
+  });
+}
+function lienzoBase(ctx, w, h, color) { ctx.fillStyle = color; ctx.fillRect(0, 0, w, h); }
+
+/* ---------- Plantillas: dibujo ---------- */
+function dibujarProducto(ctx, v) {
+  lienzoBase(ctx, 1080, 1350, C.granate);
+  const lw = logo(ctx, 'logo_crema', 984, 72, 110);
+  const ante = rotulo(v.antetitulo);
+  const sa = ajustar(ctx, ante, (s) => FT(700, s), 888 - lw - 30, 34, 18, 0.08);
+  const ma = metricas(ctx, FT(700, sa));
+  texto(ctx, ante, 96, 127 - ma.h / 2 + ma.fa, { font: FT(700, sa), color: C.sol, ls: 0.08 * sa });
+
+  const r = envolver(ctx, v.nombre, FD, { maxW: 888, maxLines: 2, max: 190, min: 72, lh: 0.88 });
+  lineas(ctx, r, FD, 96, 190, 0.88, { color: C.crema, maxW: 888 });
+
+  const im = img(srcFoto(v.foto));
+  foto(ctx, im, 200, 520, 736, 736, Number(v.giro) || 0, (Number(v.tam) || 100) / 100);
+
+  const precio = normPrecio(v.precio);
+  if (precio) pegatinaPrecio(ctx, 862, 642, 230, -8, precio, 60, rotulo(v.textoPrecio));
+
+  if (v.nota) {
+    const s = ajustar(ctx, v.nota, FM, 800, 64, 34, 0);
+    const m = metricas(ctx, FM(s));
+    const w = Math.min(ancho(ctx, v.nota, FM(s), 0), 800);
+    const top = 1200 - m.h;
+    girar(ctx, 96 + w / 2, top + m.h / 2, -6, () => texto(ctx, v.nota, 96, top + m.fa, { font: FM(s), color: C.sol, maxW: 800 }));
+  }
+  const mf = metricas(ctx, FT(700, 26));
+  texto(ctx, 'URBAN EXPRESS · CAFÉ & GALLETAS', 96, 1278 - mf.fd, { font: FT(700, 26), color: C.crema, ls: 0.08 * 26, alpha: 0.85, maxW: 888 });
+}
+
+function dibujarNovedad(ctx, v) {
+  lienzoBase(ctx, 1080, 1350, C.crema);
+  ctx.fillStyle = C.azul; rrect(ctx, 0, 0, 1080, 760, [0, 0, 32, 32]); ctx.fill();
+  foto(ctx, img(srcFoto(v.foto)), 170, 80, 736, 736, 0, 1);
+  const sol = img(ASSETS['solete_' + (v.cara || 'sorpresa')]);
+  if (sol) girar(ctx, 900, 180, 10, () => ctx.drawImage(sol, 790, 70, 220, 220 * sol.naturalHeight / sol.naturalWidth));
+  const et = rotulo(v.etiqueta);
+  if (et) {
+    const s = ajustar(ctx, et, (z) => FT(700, z), 500, 30, 16, 0.08);
+    pildora(ctx, 96, 96, -5, et, s, C.granate, C.crema);
+  }
+  const s = ajustar(ctx, v.nombre || '', FD, 640, 200, 80, 0);
+  const m = metricas(ctx, FD(s));
+  texto(ctx, v.nombre || '', 96, baseCss(820, 0.9 * s, m), { font: FD(s), color: C.granate, maxW: 640 });
+
+  const r = envolver(ctx, v.descripcion, (z) => FT(500, z), { maxW: 620, maxLines: 2, max: 36, min: 24, lh: 1.35 });
+  lineas(ctx, r, (z) => FT(500, z), 96, 1020, 1.35, { color: C.tinta, maxW: 620 });
+
+  const precio = normPrecio(v.precio);
+  if (precio) pegatinaPrecio(ctx, 867, 997, 220, 8, precio, 56, '');
+  logoIzq(ctx, 'logo_granate', 96, 1350 - 70 - 100, 100);
+}
+
+function dibujarPalabra(ctx, v) {
+  lienzoBase(ctx, 1080, 1350, C.granate);
+  const p = rotulo((v.palabra || '').trim()) || ' ';
+  const base = 236;
+  const w1 = ancho(ctx, p, FD(base), 0);
+  const n = Math.max(1, Math.round(1000 / Math.max(w1, 1)));
+  const t = Array(n).fill(p).join(' ');
+  const wt = ancho(ctx, t, FD(base), 0);
+  const size = wt > 1090 ? Math.max(60, base * 1090 / wt) : base;
+  const w = Math.min(wt * size / base, 1090);
+  const x = w >= 1040 ? -30 : (1080 - w) / 2;
+  const lh = 0.86 * size;
+  const top0 = 90 + Math.max(0, (5 * 0.86 * base - 5 * lh) / 2);
+  const m = metricas(ctx, FD(size));
+  for (let i = 0; i < 5; i++) {
+    const b = baseCss(top0 + i * lh, lh, m);
+    if (i % 2 === 0) texto(ctx, t, x, b, { font: FD(size), color: C.crema, maxW: 1090 });
+    else texto(ctx, t, x, b, { font: FD(size), color: C.sol, stroke: 4, maxW: 1090 });
+  }
+  const f1 = img(srcFoto(v.foto1)), f2 = img(srcFoto(v.foto2));
+  if (f1 && f2) {
+    foto(ctx, f1, 180, 390, 552, 552, -10, 1);
+    foto(ctx, f2, 460, 520, 552, 552, 10, 1);
+  } else if (f1 || f2) {
+    foto(ctx, f1 || f2, 240, 400, 600, 600, -8, 1);
+  }
+  ctx.fillStyle = C.hondo; ctx.fillRect(0, 1150, 1080, 200);
+  const lw = logo(ctx, 'logo_crema', 984, 1250 - 55, 110);
+  const frase = rotulo(v.frase);
+  const s = ajustar(ctx, frase, (z) => FT(700, z), 888 - lw - 30, 34, 18, 0.08);
+  const mf = metricas(ctx, FT(700, s));
+  texto(ctx, frase, 96, 1250 - mf.h / 2 + mf.fa, { font: FT(700, s), color: C.crema, ls: 0.08 * s });
+}
+
+function dibujarEncuesta(ctx, v) {
+  lienzoBase(ctx, 1080, 1920, C.granate);
+  const ante = rotulo(v.antetitulo);
+  const ma = metricas(ctx, FT(700, 44));
+  texto(ctx, ante, 540, 260 + ma.fa, { font: FT(700, 44), color: C.sol, align: 'center', ls: 0.08 * 44, maxW: 888 });
+
+  const r = envolver(ctx, v.pregunta, FD, { maxW: 888, maxLines: 5, max: 150, min: 60, lh: 0.92, maxH: 700 });
+  lineas(ctx, r, FD, 540, 340, 0.92, { color: C.crema, align: 'center', maxW: 888 });
+
+  const f1 = img(srcFoto(v.foto1)), f2 = img(srcFoto(v.foto2));
+  if (f1 && f2) {
+    foto(ctx, f1, 119, 1080, 391, 391, -8, 1);
+    foto(ctx, f2, 570, 1080, 391, 391, 10, 1);
+  } else if (f1 || f2) {
+    foto(ctx, f1 || f2, 344, 1060, 391, 391, -8, 1);
+  }
+  ctx.fillStyle = C.crema; rrect(ctx, 150, 1500, 780, 150, 75); ctx.fill();
+  const bt = rotulo(v.boton);
+  const s = ajustar(ctx, bt, (z) => FT(700, z), 680, 36, 18, 0.08);
+  const mb = metricas(ctx, FT(700, s));
+  texto(ctx, bt, 540, 1575 - mb.h / 2 + mb.fa, { font: FT(700, s), color: C.suave, align: 'center', ls: 0.08 * s, maxW: 680 });
+  const im = img(ASSETS.logo_crema);
+  const lw = im ? 110 * im.naturalWidth / im.naturalHeight : 215;
+  logo(ctx, 'logo_crema', 540 + lw / 2, 1700, 110);
+}
+
+/* Carteles: se compone sobre la base fija; coordenadas de la maqueta (1080 × 1520) escaladas */
+const CART = {
+  f3: [[30, 740, 520, 520, -4], [290, 800, 400, 400, 6], [430, 850, 612, 380, 16]],
+  f2: [[100, 690, 400, 590, -4], [440, 730, 580, 580, 6]],
+  f1: [[190, 720, 700, 560, 0]]
+};
+function dibujarCartel(ctx, v) {
+  const W = 1240, H = 1754, k = W / 1080;
+  const crema = v.fondo === 'crema';
+  const base = img(ASSETS[crema ? 'base_crema' : 'base_sol']);
+  lienzoBase(ctx, W, H, crema ? C.crema : C.sol);
+  if (base) ctx.drawImage(base, 0, 0, W, H);
+  ctx.save();
+  ctx.translate(0, (H - 1520 * k) / 2);
+  ctx.scale(k, k);
+
+  const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
+  const s1 = ajustar(ctx, l1, FD, 700, 260, 90, 0), s2 = ajustar(ctx, l2, FD, 880, 260, 90, 0);
+  const s = Math.min(s1, s2), lh = 0.9 * s, m = metricas(ctx, FD(s));
+  texto(ctx, l1, 110, baseCss(170, lh, m), { font: FD(s), color: C.granate, maxW: 700 });
+  texto(ctx, l2, 110, baseCss(170 + lh, lh, m), { font: FD(s), color: C.granate, maxW: 880 });
+
+  const fs = [v.foto1, v.foto2, v.foto3].map((f) => f && img(srcFoto(f)) ? { im: img(srcFoto(f)) } : null).filter(Boolean);
+  const lay = CART['f' + Math.min(fs.length, 3)];
+  if (lay) {
+    const dib = fs.slice(0, 3).map((f, i) => { const c = lay[i]; return { im: f.im, c }; });
+    const orden = dib.length === 3 ? [0, 2, 1] : dib.map((_, i) => i);
+    // primero las sombras (en el suelo), después las fotos
+    const geo = dib.map((d) => {
+      const [x, y, w, h, deg] = d.c;
+      const r = Math.min(w / d.im.naturalWidth, h / d.im.naturalHeight);
+      return { cx: x + w / 2, cy: y + h / 2, dw: d.im.naturalWidth * r, dh: d.im.naturalHeight * r, deg };
+    });
+    orden.forEach((i) => sombra(ctx, dib[i].im, geo[i]));
+    orden.forEach((i) => { const [x, y, w, h, deg] = dib[i].c; foto(ctx, dib[i].im, x, y, w, h, deg, 1); });
+  }
+  if (v.nota) {
+    const sn = ajustar(ctx, v.nota, FM, 340, 70, 36, 0);
+    const mn = metricas(ctx, FM(sn));
+    const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 340);
+    girar(ctx, 640 + w / 2, 660 + mn.h / 2, 19, () => texto(ctx, v.nota, 640, 660 + mn.fa, { font: FM(sn), color: C.granate, maxW: 340 }));
+  }
+  const b = String(v.banda || '');
+  const sb = ajustar(ctx, b, (z) => FT(700, z), 580, 44, 22, 0.08);
+  const mb = metricas(ctx, FT(700, sb));
+  texto(ctx, b, 1020, 1445 - mb.fd, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: 580 });
+  ctx.restore();
+}
+
+/* ---------- Definición de plantillas y campos ---------- */
+const T_FOTO = (id, etiqueta, opcional) => ({ id, tipo: 'foto', etiqueta, opcional: !!opcional });
+const PLANT = {
+  producto: {
+    nombre: 'Producto', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarProducto,
+    campos: [
+      { id: 'antetitulo', tipo: 'texto', etiqueta: 'Antetítulo', max: 30 },
+      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 30, ayuda: 'Se parte en dos líneas si hace falta.' },
+      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
+      { id: 'textoPrecio', tipo: 'texto', etiqueta: 'Texto bajo el precio', max: 18 },
+      { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 26 },
+      T_FOTO('foto', 'Foto'),
+      { id: 'giro', tipo: 'rango', etiqueta: 'Giro de la foto', min: -15, max: 15, paso: 1, unidad: '°' },
+      { id: 'tam', tipo: 'rango', etiqueta: 'Tamaño de la foto', min: 80, max: 120, paso: 1, unidad: ' %' }
+    ],
+    defecto: { antetitulo: 'Galletas artesanas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta', nota: '¡recién horneada!', foto: 'galleta_choco', giro: 0, tam: 100 }
+  },
+  novedad: {
+    nombre: 'Novedad', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarNovedad,
+    campos: [
+      { id: 'etiqueta', tipo: 'texto', etiqueta: 'Etiqueta', max: 24 },
+      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 16 },
+      { id: 'descripcion', tipo: 'area', etiqueta: 'Descripción', max: 100, ayuda: 'Hasta dos líneas.' },
+      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
+      T_FOTO('foto', 'Foto'),
+      { id: 'cara', tipo: 'opciones', etiqueta: 'Cara del Solete', opciones: [['sorpresa', 'Sorpresa'], ['feliz', 'Feliz'], ['guino', 'Guiño']] }
+    ],
+    defecto: { etiqueta: 'Nuevo sabor', nombre: 'Lotus', descripcion: 'Galleta especiada con crema Lotus por dentro. Hasta que se acaben.', precio: '2,80 €', foto: 'galleta_lotus', cara: 'sorpresa' }
+  },
+  palabra: {
+    nombre: 'Palabra repetida', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', dibujar: dibujarPalabra,
+    campos: [
+      { id: 'palabra', tipo: 'texto', etiqueta: 'Palabra', max: 14, ayuda: 'Se repite en cinco líneas.' },
+      { id: 'frase', tipo: 'texto', etiqueta: 'Frase de la banda', max: 40 },
+      T_FOTO('foto1', 'Foto 1', true),
+      T_FOTO('foto2', 'Foto 2', true)
+    ],
+    defecto: { palabra: 'GALLETAS', frase: 'Artesanas · todos los días', foto1: 'galleta_choco', foto2: 'galleta_pistacho' }
+  },
+  encuesta: {
+    nombre: 'Encuesta', grupo: 'instagram', w: 1080, h: 1920, m: 1, medida: 'Historia 1080 × 1920 px', dibujar: dibujarEncuesta,
+    campos: [
+      { id: 'antetitulo', tipo: 'texto', etiqueta: 'Antetítulo', max: 28 },
+      { id: 'pregunta', tipo: 'area', etiqueta: 'Pregunta', max: 70, ayuda: 'Se reparte en líneas sola.' },
+      T_FOTO('foto1', 'Foto 1', true),
+      T_FOTO('foto2', 'Foto 2', true),
+      { id: 'boton', tipo: 'texto', etiqueta: 'Texto del botón', max: 30 }
+    ],
+    defecto: { antetitulo: 'Pregunta seria', pregunta: '¿Equipo choco o equipo Lotus?', foto1: 'galleta_choco', foto2: 'galleta_lotus', boton: 'Aquí va la encuesta' }
+  },
+  combo: {
+    nombre: 'Oferta combo', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', dibujar: dibujarCartel,
+    campos: [
+      { id: 'fondo', tipo: 'opciones', etiqueta: 'Fondo', opciones: [['sol', 'Sol (calle)'], ['crema', 'Crema (local)']] },
+      { id: 'l1', tipo: 'texto', etiqueta: 'Titular, línea 1', max: 16, norm: 'titular' },
+      { id: 'l2', tipo: 'texto', etiqueta: 'Titular, línea 2', max: 16, norm: 'titular' },
+      { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 24 },
+      { id: 'banda', tipo: 'texto', etiqueta: 'Texto de la banda', max: 36 },
+      T_FOTO('foto1', 'Foto 1', true),
+      T_FOTO('foto2', 'Foto 2', true),
+      T_FOTO('foto3', 'Foto 3', true)
+    ],
+    defecto: { fondo: 'sol', l1: '3 por', l2: '3,45 €', nota: '...a elegir', banda: 'bebida + snack + dulce', foto1: 'lata', foto2: 'snack', foto3: 'chocolatina' }
+  },
+  cafe: {
+    nombre: 'Oferta café', grupo: 'carteles', w: 1240, h: 1754, m: 2, medida: 'Cartel 1240 × 1754 px · se descarga a 2480 × 3508 px', dibujar: dibujarCartel,
+    campos: null, // mismos campos que el combo
+    defecto: { fondo: 'sol', l1: 'por', l2: 'solo 5 €', nota: '...a elegir', banda: 'café + galleta', foto1: 'vaso', foto2: 'galleta_choco', foto3: '' }
+  }
+};
+PLANT.cafe.campos = PLANT.combo.campos;
+const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'combo', 'cafe'];
+
+/* ---------- Estado ---------- */
+const MARCA = [
+  ['galleta_choco', 'Galleta choco chips'], ['galleta_lotus', 'Galleta Lotus'], ['galleta_pistacho', 'Galleta pistacho'],
+  ['vaso', 'Vaso de café'], ['lata', 'Lata'], ['snack', 'Snack'], ['chocolatina', 'Chocolatina']
+];
+const LS_KEY = 'yopal-estudio-v1';
+const estado = { plantilla: 'producto', valores: {}, slotActivo: null, disenoActual: null };
+let subidas = [];
+let disenos = [];
+let biblio = [];
+let caps = { db: null, assets: null, dl: null };
+let listo = false;
+let fotoPorBorrar = null;
+let disenoPorBorrar = null;
+
+function porDefecto(id) { return JSON.parse(JSON.stringify(PLANT[id].defecto)); }
+function cargarLocal() {
+  ORDEN.forEach((id) => { estado.valores[id] = porDefecto(id); });
+  try {
+    const g = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (g && g.valores) {
+      ORDEN.forEach((id) => { if (g.valores[id] && typeof g.valores[id] === 'object') Object.assign(estado.valores[id], g.valores[id]); });
+      if (PLANT[g.plantilla]) estado.plantilla = g.plantilla;
+    }
+  } catch (e) { /* sin almacenamiento local */ }
+}
+let tGuardar = 0;
+function guardarLocal() {
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ plantilla: estado.plantilla, valores: estado.valores })); } catch (e) { /* nada */ }
+  }, 250);
+}
+function reconstruirBiblio() {
+  biblio = MARCA.map(([id, nombre]) => ({ id, nombre, src: ASSETS[id], marca: true }))
+    .concat(subidas.map((s) => ({ id: s.assetId, docId: s.docId, nombre: s.nombre || 'Foto', src: '/_blob/' + s.assetId, marca: false })));
+}
+function srcFoto(id) {
+  if (!id) return null;
+  if (ASSETS[id]) return ASSETS[id];
+  const f = biblio.find((x) => x.id === id);
+  return f ? f.src : '/_blob/' + id;
+}
+
+/* ---------- Aviso ---------- */
+let tAviso = 0;
+function aviso(t) {
+  const a = $('aviso');
+  a.textContent = t; a.hidden = false;
+  clearTimeout(tAviso);
+  tAviso = setTimeout(() => { a.hidden = true; }, 4200);
+}
+
+/* ---------- Render ---------- */
+let raf = 0;
+function pedir() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => { raf = 0; pintarVista(); });
+}
+function render(ctx, id, v, m) {
+  const T = PLANT[id];
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, T.w * m, T.h * m);
+  ctx.setTransform(m, 0, 0, m, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.letterSpacing = '0px';
+  faltan = false;
+  T.dibujar(ctx, v);
+}
+const lienzo = $('lienzo');
+function pintarVista() {
+  if (!listo) return;
+  const T = PLANT[estado.plantilla];
+  if (lienzo.width !== T.w || lienzo.height !== T.h) { lienzo.width = T.w; lienzo.height = T.h; }
+  render(lienzo.getContext('2d'), estado.plantilla, estado.valores[estado.plantilla], 1);
+}
+function ajustarVista() {
+  const T = PLANT[estado.plantilla];
+  const vista = $('vista');
+  const apilado = window.matchMedia('(max-width: 899px)').matches;
+  const aw = vista.clientWidth - 48;
+  const ah = apilado ? Math.min(window.innerHeight * 0.8, 900) : vista.clientHeight - 48 - $('medida').offsetHeight - 12;
+  const s = Math.max(0.05, Math.min(aw / T.w, ah / T.h));
+  lienzo.style.width = Math.floor(T.w * s) + 'px';
+  lienzo.style.height = Math.floor(T.h * s) + 'px';
+}
+const rh = window.ResizeObserver ? new ResizeObserver(ajustarVista) : null;
+if (rh) rh.observe($('vista'));
+window.addEventListener('resize', ajustarVista);
+
+/* ---------- Formulario ---------- */
+function el(tag, attrs, hijos) {
+  const e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach((k) => {
+    if (k === 'texto') e.textContent = attrs[k];
+    else if (k in e && k !== 'list') { try { e[k] = attrs[k]; } catch (x) { e.setAttribute(k, attrs[k]); } }
+    else e.setAttribute(k, attrs[k]);
+  });
+  (hijos || []).forEach((h) => e.appendChild(h));
+  return e;
+}
+function cambio(id, valor) {
+  estado.valores[estado.plantilla][id] = valor;
+  guardarLocal();
+  pedir();
+  pintarBiblioteca();
+}
+function opcionesFoto(sel, c, actual) {
+  sel.innerHTML = '';
+  if (c.opcional) sel.appendChild(el('option', { value: '', texto: 'Ninguna' }));
+  const g1 = el('optgroup', { label: 'De la marca' });
+  biblio.filter((f) => f.marca).forEach((f) => g1.appendChild(el('option', { value: f.id, texto: f.nombre })));
+  sel.appendChild(g1);
+  const sub = biblio.filter((f) => !f.marca);
+  if (sub.length) {
+    const g2 = el('optgroup', { label: 'Mis fotos' });
+    sub.forEach((f) => g2.appendChild(el('option', { value: f.id, texto: f.nombre })));
+    sel.appendChild(g2);
+  }
+  sel.value = actual || '';
+  if (sel.value !== (actual || '')) {
+    const nuevo = c.opcional ? '' : 'galleta_choco';
+    sel.value = nuevo;
+    estado.valores[estado.plantilla][c.id] = nuevo;
+  }
+}
+function refrescarMini(c) {
+  const b = document.getElementById('mini-' + c.id);
+  if (!b) return;
+  const v = estado.valores[estado.plantilla][c.id];
+  const src = srcFoto(v);
+  const im = b.querySelector('img');
+  if (src) { im.src = src; im.style.visibility = 'visible'; } else { im.removeAttribute('src'); im.style.visibility = 'hidden'; }
+  b.setAttribute('aria-pressed', String(estado.slotActivo === c.id));
+}
+function construirFormulario() {
+  const T = PLANT[estado.plantilla], v = estado.valores[estado.plantilla];
+  const f = $('formulario');
+  f.innerHTML = '';
+  $('titulo-plantilla').textContent = T.nombre;
+  const fotos = T.campos.filter((c) => c.tipo === 'foto');
+  if (!fotos.some((c) => c.id === estado.slotActivo)) estado.slotActivo = fotos.length ? fotos[0].id : null;
+  T.campos.forEach((c) => {
+    const w = el('div', { className: 'campo' });
+    const fid = 'campo-' + c.id;
+    if (c.tipo === 'texto' || c.tipo === 'area') {
+      w.appendChild(el('label', { htmlFor: fid, texto: c.etiqueta }));
+      const inp = c.tipo === 'area' ? el('textarea', { id: fid, rows: 3, maxLength: c.max }) : el('input', { id: fid, type: 'text', maxLength: c.max });
+      inp.value = v[c.id] == null ? '' : v[c.id];
+      inp.addEventListener('input', () => cambio(c.id, inp.value));
+      inp.addEventListener('change', () => {
+        if (c.norm === 'precio') inp.value = normPrecio(inp.value);
+        else if (c.norm === 'titular') inp.value = normTitular(inp.value);
+        cambio(c.id, inp.value);
+      });
+      w.appendChild(inp);
+    } else if (c.tipo === 'rango') {
+      const lab = el('label', { htmlFor: fid });
+      const sal = el('span', { id: 'valor-' + c.id });
+      lab.appendChild(document.createTextNode(c.etiqueta + ': ')); lab.appendChild(sal);
+      const inp = el('input', { id: fid, type: 'range', min: c.min, max: c.max, step: c.paso });
+      inp.value = v[c.id];
+      const pintar = () => { sal.textContent = inp.value + c.unidad; };
+      pintar();
+      inp.addEventListener('input', () => { pintar(); cambio(c.id, Number(inp.value)); });
+      w.appendChild(lab); w.appendChild(inp);
+    } else if (c.tipo === 'opciones') {
+      const fs = el('fieldset');
+      fs.appendChild(el('legend', { texto: c.etiqueta }));
+      const seg = el('div', { className: 'seg' });
+      c.opciones.forEach(([val, txt]) => {
+        const r = el('input', { type: 'radio', name: 'r-' + c.id, id: fid + '-' + val, value: val });
+        r.checked = v[c.id] === val;
+        r.addEventListener('change', () => { if (r.checked) cambio(c.id, val); });
+        seg.appendChild(el('label', { className: 'op' }, [r, el('span', { texto: txt })]));
+      });
+      fs.appendChild(seg); w.appendChild(fs);
+    } else if (c.tipo === 'foto') {
+      w.appendChild(el('label', { htmlFor: fid, texto: c.etiqueta }));
+      const mini = el('button', { type: 'button', className: 'slot-mini', id: 'mini-' + c.id, title: 'Elegir esta foto desde «Mis fotos»' }, [el('img', { alt: '' })]);
+      mini.setAttribute('aria-label', c.etiqueta + ': elegir desde Mis fotos');
+      const sel = el('select', { id: fid });
+      opcionesFoto(sel, c, v[c.id]);
+      const act = () => { estado.slotActivo = c.id; fotos.forEach(refrescarMini); pintarBiblioteca(); };
+      mini.addEventListener('click', act);
+      sel.addEventListener('focus', act);
+      sel.addEventListener('change', () => { cambio(c.id, sel.value); refrescarMini(c); });
+      w.appendChild(el('div', { className: 'slot-fila' }, [mini, sel]));
+    }
+    if (c.ayuda) w.appendChild(el('p', { className: 'ayuda', texto: c.ayuda }));
+    f.appendChild(w);
+  });
+  if (fotos.length) {
+    f.appendChild(el('p', { className: 'ayuda', texto: 'Elige la foto aquí o pulsa una de «Mis fotos».' }));
+    fotos.forEach(refrescarMini);
+  }
+}
+function actualizarSelects() {
+  const T = PLANT[estado.plantilla];
+  T.campos.filter((c) => c.tipo === 'foto').forEach((c) => {
+    const sel = document.getElementById('campo-' + c.id);
+    if (sel) { opcionesFoto(sel, c, estado.valores[estado.plantilla][c.id]); refrescarMini(c); }
+  });
+}
+
+/* ---------- Barra lateral ---------- */
+function construirBarra() {
+  ORDEN.forEach((id) => {
+    const T = PLANT[id];
+    const li = el('li');
+    const b = el('button', { type: 'button', className: 'plantilla', id: 'btn-' + id, texto: T.nombre });
+    b.addEventListener('click', () => elegirPlantilla(id));
+    li.appendChild(b);
+    $(T.grupo === 'instagram' ? 'lista-instagram' : 'lista-carteles').appendChild(li);
+  });
+}
+function marcarBarra() {
+  ORDEN.forEach((id) => { $('btn-' + id).setAttribute('aria-pressed', String(id === estado.plantilla)); });
+}
+function elegirPlantilla(id) {
+  estado.plantilla = id;
+  estado.disenoActual = null;
+  cerrarGuardar();
+  marcarBarra();
+  construirFormulario();
+  $('medida').textContent = PLANT[id].medida;
+  ajustarVista();
+  pintarBiblioteca();
+  guardarLocal();
+  pedir();
+}
+function miniatura(f) {
+  const act = estado.slotActivo ? estado.valores[estado.plantilla][estado.slotActivo] : null;
+  const d = el('div', { className: 'miniatura' });
+  const b = el('button', { type: 'button', className: 'elegir', title: f.nombre }, [el('img', { alt: f.nombre, src: f.src })]);
+  b.setAttribute('aria-label', f.nombre);
+  b.setAttribute('aria-pressed', String(act === f.id));
+  b.addEventListener('click', () => {
+    if (!estado.slotActivo) { aviso('Esta plantilla no lleva fotos.'); return; }
+    const sel = document.getElementById('campo-' + estado.slotActivo);
+    cambio(estado.slotActivo, f.id);
+    if (sel) sel.value = f.id;
+    const c = PLANT[estado.plantilla].campos.find((x) => x.id === estado.slotActivo);
+    refrescarMini(c);
+  });
+  d.appendChild(b);
+  if (!f.marca && caps.assets && caps.db) {
+    const x = el('button', { type: 'button', className: 'borrar', texto: '×', title: 'Borrar foto' });
+    x.setAttribute('aria-label', 'Borrar la foto ' + f.nombre);
+    x.addEventListener('click', () => { fotoPorBorrar = f; pintarBiblioteca(); $('foto-borrar-si').focus(); });
+    d.appendChild(x);
+  }
+  return d;
+}
+function pintarBiblioteca() {
+  const m = $('fotos-marca'), s = $('fotos-subidas');
+  m.innerHTML = ''; s.innerHTML = '';
+  biblio.filter((f) => f.marca).forEach((f) => m.appendChild(miniatura(f)));
+  const sub = biblio.filter((f) => !f.marca);
+  sub.forEach((f) => s.appendChild(miniatura(f)));
+  $('grupo-subidas').hidden = !sub.length;
+  if (fotoPorBorrar && !sub.some((f) => f.id === fotoPorBorrar.id)) fotoPorBorrar = null;
+  $('confirmar-foto').hidden = !fotoPorBorrar;
+  if (fotoPorBorrar) $('confirmar-foto-texto').textContent = '¿Borrar «' + fotoPorBorrar.nombre + '»? No se puede deshacer.';
+}
+function pintarDisenos() {
+  const ul = $('lista-disenos');
+  ul.innerHTML = '';
+  $('sin-disenos').hidden = disenos.length > 0;
+  disenos.forEach((d) => {
+    const li = el('li', { className: 'diseno' });
+    const tp = PLANT[d.plantilla] ? PLANT[d.plantilla].nombre : 'Plantilla';
+    li.appendChild(el('div', { className: 'nombre', texto: d.nombre || 'Sin nombre' }));
+    li.appendChild(el('div', { className: 'tipo', texto: tp }));
+    if (disenoPorBorrar === d.id) {
+      const a = el('div', { className: 'acciones' });
+      a.appendChild(el('span', { className: 'tipo', texto: '¿Borrar?' }));
+      const si = el('button', { type: 'button', className: 'btn-texto', texto: 'Sí, borrar' });
+      const no = el('button', { type: 'button', className: 'btn-texto', texto: 'No' });
+      si.addEventListener('click', () => borrarDiseno(d));
+      no.addEventListener('click', () => { disenoPorBorrar = null; pintarDisenos(); });
+      a.appendChild(si); a.appendChild(no); li.appendChild(a);
+    } else {
+      const a = el('div', { className: 'acciones' });
+      [['Abrir', () => abrirDiseno(d)], ['Duplicar', () => duplicarDiseno(d)], ['Borrar', () => { disenoPorBorrar = d.id; pintarDisenos(); }]].forEach(([t, fn]) => {
+        const b = el('button', { type: 'button', className: 'btn-texto', texto: t });
+        b.setAttribute('aria-label', t + ' ' + (d.nombre || 'diseño'));
+        b.addEventListener('click', fn);
+        a.appendChild(b);
+      });
+      li.appendChild(a);
+    }
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- Guardado (db), fotos (assets), descarga ---------- */
+function errTexto(e, def) {
+  const c = e && e.code;
+  if (c === 'too_large') return 'La foto pesa demasiado.';
+  if (c === 'unsupported_type') return 'Ese formato no vale. Usa PNG, JPG o WebP.';
+  if (c === 'quota_exceeded' || c === 'quota_or_state') return 'Se ha llenado el espacio. Borra algo y prueba otra vez.';
+  if (c === 'rate_limited' || c === 'resource_exhausted') return 'Vas muy rápido. Espera un poco.';
+  return def;
+}
+function abrirGuardar() {
+  const d = estado.disenoActual ? disenos.find((x) => x.id === estado.disenoActual) : null;
+  $('guardar-caja').hidden = false;
+  $('nombre-diseno').value = d && d.plantilla === estado.plantilla ? d.nombre : PLANT[estado.plantilla].nombre;
+  $('nombre-diseno').focus(); $('nombre-diseno').select();
+}
+function cerrarGuardar() { $('guardar-caja').hidden = true; }
+async function guardarDiseno() {
+  const nombre = $('nombre-diseno').value.trim();
+  if (!nombre) { aviso('Ponle un nombre al diseño.'); $('nombre-diseno').focus(); return; }
+  const datos = { plantilla: estado.plantilla, campos: JSON.parse(JSON.stringify(estado.valores[estado.plantilla])), nombre, actualizado: Date.now() };
+  try {
+    const actual = estado.disenoActual ? disenos.find((x) => x.id === estado.disenoActual) : null;
+    if (actual && actual.nombre === nombre && actual.plantilla === estado.plantilla) {
+      await caps.db.doc('disenos/' + actual.id).set(datos);
+    } else {
+      const ref = await caps.db.collection('disenos').add(datos);
+      estado.disenoActual = ref.id;
+    }
+    cerrarGuardar();
+    aviso('Diseño guardado.');
+  } catch (e) { aviso(errTexto(e, 'No se ha podido guardar.')); }
+}
+function abrirDiseno(d) {
+  if (!PLANT[d.plantilla]) return;
+  estado.plantilla = d.plantilla;
+  estado.valores[d.plantilla] = Object.assign(porDefecto(d.plantilla), d.campos || {});
+  elegirPlantilla(d.plantilla);
+  estado.disenoActual = d.id;
+  aviso('Abierto: ' + (d.nombre || 'diseño'));
+}
+async function duplicarDiseno(d) {
+  try {
+    await caps.db.collection('disenos').add({ plantilla: d.plantilla, campos: d.campos, nombre: (d.nombre || 'Diseño') + ' (copia)', actualizado: Date.now() });
+    aviso('Diseño duplicado.');
+  } catch (e) { aviso(errTexto(e, 'No se ha podido duplicar.')); }
+}
+async function borrarDiseno(d) {
+  disenoPorBorrar = null;
+  try {
+    await caps.db.doc('disenos/' + d.id).delete();
+    if (estado.disenoActual === d.id) estado.disenoActual = null;
+    aviso('Diseño borrado.');
+  } catch (e) { aviso(errTexto(e, 'No se ha podido borrar.')); pintarDisenos(); }
+}
+async function subirFotos(files) {
+  for (const file of files) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { aviso('Usa una imagen PNG, JPG o WebP.'); continue; }
+    try {
+      const r = await caps.assets.upload(file);
+      const nombre = file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Foto';
+      const ref = await caps.db.collection('fotos').add({ assetId: r.id, nombre, creado: Date.now() });
+      if (!subidas.some((x) => x.assetId === r.id)) subidas = subidas.concat([{ docId: ref.id, assetId: r.id, nombre, creado: Date.now() }]);
+      reconstruirBiblio(); actualizarSelects(); pintarBiblioteca();
+      if (estado.slotActivo) {
+        const sel = document.getElementById('campo-' + estado.slotActivo);
+        cambio(estado.slotActivo, r.id);
+        if (sel) sel.value = r.id;
+      }
+      aviso('Foto subida.');
+    } catch (e) { aviso(errTexto(e, 'No se ha podido subir la foto.')); }
+  }
+}
+async function borrarFoto() {
+  const f = fotoPorBorrar;
+  if (!f) return;
+  fotoPorBorrar = null;
+  try {
+    await caps.assets.delete(f.id);
+    if (f.docId) await caps.db.doc('fotos/' + f.docId).delete();
+    aviso('Foto borrada.');
+  } catch (e) { aviso(errTexto(e, 'No se ha podido borrar la foto.')); }
+  pintarBiblioteca();
+}
+async function descargar() {
+  const btn = $('btn-descargar');
+  btn.disabled = true;
+  try {
+    const T = PLANT[estado.plantilla];
+    const cv = document.createElement('canvas');
+    cv.width = T.w * T.m; cv.height = T.h * T.m;
+    const ctx = cv.getContext('2d');
+    for (let i = 0; i < 4; i++) {
+      render(ctx, estado.plantilla, estado.valores[estado.plantilla], T.m);
+      if (!faltan) break;
+      await Promise.all(Array.from(cargando));
+    }
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+    if (!blob) throw { code: 'bad_request' };
+    await caps.dl.save({ filename: 'el-yopal-' + estado.plantilla + '.png', data: blob });
+    aviso('Descargado.');
+  } catch (e) {
+    aviso(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se ha podido descargar la pieza.');
+  }
+  btn.disabled = false;
+}
+
+/* ---------- Arranque ---------- */
+async function usar(nombre) {
+  try { return window.claude && window.claude.use ? await window.claude.use(nombre) : null; } catch (e) { return null; }
+}
+async function cargarFuentes() {
+  const muestra = 'AaÁÉÍÓÚÑñ¿¡€0123456789';
+  try {
+    await Promise.all([
+      document.fonts.load('900 100px Sansita', muestra), document.fonts.load('700 40px Figtree', muestra),
+      document.fonts.load('800 40px Figtree', muestra), document.fonts.load('500 40px Figtree', muestra),
+      document.fonts.load('40px "Caveat Brush"', muestra)
+    ]);
+  } catch (e) { /* se dibuja con las fuentes de reserva */ }
+}
+async function iniciar() {
+  $('logo').src = ASSETS.logo_granate;
+  cargarLocal();
+  reconstruirBiblio();
+  construirBarra();
+  marcarBarra();
+  construirFormulario();
+  $('medida').textContent = PLANT[estado.plantilla].medida;
+  pintarBiblioteca();
+  ajustarVista();
+
+  $('btn-guardar').addEventListener('click', abrirGuardar);
+  $('guardar-ok').addEventListener('click', guardarDiseno);
+  $('guardar-no').addEventListener('click', cerrarGuardar);
+  $('nombre-diseno').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); guardarDiseno(); }
+    if (e.key === 'Escape') cerrarGuardar();
+  });
+  $('btn-restablecer').addEventListener('click', () => {
+    estado.valores[estado.plantilla] = porDefecto(estado.plantilla);
+    estado.disenoActual = null;
+    construirFormulario(); pintarBiblioteca(); guardarLocal(); pedir();
+    aviso('Plantilla restablecida.');
+  });
+  $('btn-descargar').addEventListener('click', descargar);
+  $('btn-subir').addEventListener('click', () => $('archivo-foto').click());
+  $('archivo-foto').addEventListener('change', (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (fl.length) subirFotos(fl); });
+  $('foto-borrar-si').addEventListener('click', borrarFoto);
+  $('foto-borrar-no').addEventListener('click', () => { fotoPorBorrar = null; pintarBiblioteca(); });
+
+  await cargarFuentes();
+  listo = true;
+  ajustarVista();
+  pedir();
+
+  caps.db = await usar('db');
+  caps.assets = await usar('assets');
+  caps.dl = await usar('downloads');
+  const sinDb = !caps.db, sinAssets = !caps.assets || !caps.db, sinDl = !caps.dl;
+  $('btn-guardar').hidden = sinDb;
+  $('sec-disenos').hidden = sinDb;
+  $('subir-caja').hidden = sinAssets;
+  $('btn-descargar').hidden = sinDl;
+  $('nota-local').hidden = !(sinDb || sinAssets || sinDl);
+  pintarBiblioteca();
+  if (caps.db) {
+    caps.db.collection('fotos').onSnapshot((snap) => {
+      subidas = snap.docs.map((d) => Object.assign({ docId: d.id }, d.data())).filter((x) => x.assetId).sort((a, b) => (a.creado || 0) - (b.creado || 0));
+      reconstruirBiblio(); actualizarSelects(); pintarBiblioteca(); pedir();
+    }, () => { /* sin biblioteca compartida: solo las fotos de la marca */ });
+    caps.db.collection('disenos').onSnapshot((snap) => {
+      disenos = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0));
+      pintarDisenos();
+    }, () => { /* sin diseños guardados */ });
+  }
+}
+iniciar();
+}
+</script>
