@@ -62,14 +62,45 @@ No hay un juego de iconos de línea: los iconos genéricos de trazo fino y punta
 - Producto: una mano sosteniendo la galleta o el vaso, sobre fondo liso `azul`, `sol`, `granate` o la pared crema. Producto recortado sin fondo para posts de producto.
 - El kiosco: fachada con el toldo, el mostrador de madera iluminado y el rincón de revistas (grupo **Fotos**).
 - El texto nunca va encima de la foto: va en un bloque de color al lado o debajo.
+- Las fotos de producto para carteles y posts son productos reales recortados sobre fondo transparente (grupo **Productos**), no dibujos. Los dibujos quedan para iconos, patrón y pegatinas.
 
 ## Redes sociales
 
+**Perfil**
+- Foto de perfil: logotipo `crema` sobre círculo `granate`. Usa siempre la misma.
+- Biografía de tres líneas: qué es, la frase de la marca y la oferta fija. Como mucho dos emojis.
+- Destacadas: círculos `granate` con una ilustración en `crema`. Nunca fotos ni iconos sueltos.
+- Rejilla: en cada fila, una pieza `granate`, una foto real y una pieza clara (`crema`, `sol` o `azul`).
+
+**Tipos de publicación**
+- **Producto:** galleta con nombre, precio y la nota «¡recién horneada!». Es la pieza base y la más frecuente.
+- **Novedad:** sabor nuevo sobre fondo `azul` con el Solete sorprendido. Publícala solo cuando haya algo que contar, para que conserve el efecto de noticia.
+- **Palabra repetida:** refuerza la idea de marca con tipografía grande y sin explicaciones. Da personalidad y rompe la rejilla.
+- **Encuesta:** pregunta para que los clientes participen. Crea conversación y ayuda a mejorar productos o añadir servicios.
+
+**Formatos y plantillas**
 - Formatos: post 1080 × 1350 px (4:5), historia 1080 × 1920 px (9:16) y avatar 1080 × 1080 px.
 - Márgenes de seguridad: 96 px en posts y 250 px arriba y abajo en historias.
-- Rejilla del feed: alterna fondo `granate`, fondo claro (`crema`, `sol` o `azul`) y foto real, para que ningún color se repita dos veces seguidas en la misma fila.
-- Plantillas: PostProducto, PostOferta, PostTipografico, PostFoto, Historia, Carta y Pizarra.
+- Plantillas: PostProducto, PostOferta, PostTipografico, PostFoto, Historia, Carta, Pizarra, CartelOferta y Rotulo.
 - Logotipo siempre en una esquina o en la banda inferior, pequeño. El protagonista es el producto.
+
+## Cartelería
+
+- Parte siempre de la base fija: rótulo «COMBÍNALOS COMO QUIERAS» arriba a la izquierda, Solete a una tinta arriba a la derecha y banda `granate` abajo con el logotipo `crema`.
+- Elige una de las dos versiones.
+  - Sobre `sol`: da impacto visual y vende por impulso. Úsala en escaparates, cristaleras y caballetes exteriores. El contraste amarillo-granate se ve de lejos.
+  - Sobre `crema`: apetece y se integra en el local. Úsala en mostradores, vitrinas y punto de venta interior. El fondo claro deja destacar los colores reales del producto y casa con la madera.
+- Pon el titular en Sansita 900 `granate`, lo más grande del cartel. Ofertas actuales: «3 por 3,45 €» (bebida + snack + dulce) y «por solo 5 €» (café + galleta).
+- Debajo, coloca fotos reales de producto recortadas, giradas entre -6° y 16°, solapadas y con la sombra suave debajo.
+- Añade una nota a mano en Caveat Brush `granate`, girada unos 19° («...a elegir»).
+- En la banda `granate`, escribe el contenido de la oferta en Figtree 700 `crema` con algo de espaciado: «bebida + snack + dulce», «café + galleta».
+- Escribe los precios siempre con coma y espacio: «3,45 €».
+
+## Rótulos interiores
+
+- Usa paneles `rotulo-panel` (negro mate #1C1C1C) sobre cada zona del mostrador.
+- Pon la categoría en Figtree 700, mayúsculas, `crema`, espaciado 0,08 em: BEBIDAS, CAFÉS, GALLETAS, SNACKS.
+- Razones: se lee rápido desde la calle; en vinilo mate no hace reflejos con los focos; sigue la misma línea que el rótulo exterior URBAN EXPRESS.
 
 ## Web
 

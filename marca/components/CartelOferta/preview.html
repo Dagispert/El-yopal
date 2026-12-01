@@ -1,0 +1,45 @@
+<!-- @dsCard group="Cartelería" height=640 subtitle="Cartel de oferta en sus dos versiones: calle y local" -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CartelOferta — El Yopal</title>
+<style>
+  html, body { margin: 0; }
+  body { background: var(--superficie); color: var(--tinta); font-family: var(--font-texto); padding: 16px; }
+
+  .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .yp-lienzo-marco { box-shadow: 0 0 0 1px var(--linea); }
+
+</style>
+</head>
+<body>
+<div class="row">
+<div><div class="yp-lienzo-marco" style="width:380px" data-theme="claro"><div class="yp-lienzo" style="height:1520px;background:url(/_blob/3e1f715bb2d478250a38e382cb51c10e) center/100% 100% no-repeat">
+<h2 class="yp-display" style="position:absolute;left:110px;top:170px;margin:0;font-size:260px;line-height:.9;color:var(--granate)">3 por<br>3,45 €</h2>
+<img src="/_blob/31868a3fa23be37d206e4c962fd41703" alt="" style="position:absolute;left:140px;top:760px;width:760px;opacity:.57">
+<img src="/_blob/6556592385196b90654f47260b782ddd" alt="" style="position:absolute;left:30px;top:740px;height:520px;transform:rotate(-4deg)">
+<img src="/_blob/fa664181ec26e58af3417791937f562b" alt="" style="position:absolute;left:430px;top:850px;height:380px;transform:rotate(16deg)">
+<img src="/_blob/ec0ab3ca55fbc39bad76215c585c6374" alt="" style="position:absolute;left:290px;top:800px;height:400px;transform:rotate(6deg)">
+<p class="yp-mano" style="position:absolute;left:640px;top:660px;margin:0;font-size:70px;color:var(--granate);transform:rotate(19deg)">...a elegir</p>
+<span style="position:absolute;left:470px;right:60px;bottom:75px;font-family:var(--font-rotulo);font-weight:700;font-size:44px;letter-spacing:.08em;color:var(--crema);text-align:right">bebida + snack + dulce</span>
+</div></div><p class="yp-rotulo" style="margin:10px 0 0;font-size:16px;color:var(--tinta)">Calle · sobre sol</p></div>
+<div><div class="yp-lienzo-marco" style="width:380px" data-theme="claro"><div class="yp-lienzo" style="height:1520px;background:url(/_blob/1eb226176b752dc2c0e982243efb73a0) center/100% 100% no-repeat">
+<h2 class="yp-display" style="position:absolute;left:110px;top:170px;margin:0;font-size:260px;line-height:.9;color:var(--granate)">3 por<br>3,45 €</h2>
+<img src="/_blob/31868a3fa23be37d206e4c962fd41703" alt="" style="position:absolute;left:140px;top:760px;width:760px;opacity:.57">
+<img src="/_blob/6556592385196b90654f47260b782ddd" alt="" style="position:absolute;left:30px;top:740px;height:520px;transform:rotate(-4deg)">
+<img src="/_blob/fa664181ec26e58af3417791937f562b" alt="" style="position:absolute;left:430px;top:850px;height:380px;transform:rotate(16deg)">
+<img src="/_blob/ec0ab3ca55fbc39bad76215c585c6374" alt="" style="position:absolute;left:290px;top:800px;height:400px;transform:rotate(6deg)">
+<p class="yp-mano" style="position:absolute;left:640px;top:660px;margin:0;font-size:70px;color:var(--granate);transform:rotate(19deg)">...a elegir</p>
+<span style="position:absolute;left:470px;right:60px;bottom:75px;font-family:var(--font-rotulo);font-weight:700;font-size:44px;letter-spacing:.08em;color:var(--crema);text-align:right">bebida + snack + dulce</span>
+</div></div><p class="yp-rotulo" style="margin:10px 0 0;font-size:16px;color:var(--tinta)">Local · sobre crema</p></div>
+</div>
+<script>
+  /* Reduce cada lienzo de 1080 px al ancho de su marco */
+  document.querySelectorAll('.yp-lienzo-marco').forEach(function (m) {
+    var l = m.querySelector('.yp-lienzo'); var s = m.clientWidth / 1080;
+    l.style.transform = 'scale(' + s + ')'; m.style.height = (l.offsetHeight * s) + 'px';
+  });
+</script>
+</body>
+</html>
