@@ -955,15 +955,15 @@ function geoExp(v, dis) {
   if (dis === 'estrella') {
     if (modo !== 'h') {
       const bandH = 0.14 * H, bandY = H - bandH, r0 = 64 * q, rotBase = mg + 1.35 * r0, nameTop = rotBase + 0.9 * r0;
-      const d = Math.min(0.30 * W, 0.2 * H), zone = [mg, 0.34 * H, W - 2 * mg, bandY - 0.04 * H - 0.34 * H];
+      const notaBase = bandY - 0.03 * H, notaMax = 0.083 * W, d = Math.min(0.30 * W, 0.2 * H), zone = [mg, 0.34 * H, W - 2 * mg, notaBase - notaMax * 1.35 - 0.34 * H];
       Object.assign(g, { bandH, bandY, r0, rotBase, rotX: W / 2, rotAlign: 'center', rotMaxW: W - 2 * mg, nameX: W / 2, nameAlign: 'center', nameTop, nameMaxW: W - 2 * mg,
         nameMaxH: 0.36 * H - nameTop, nameMax: 0.22 * W, d, cx: W - mg - 0.62 * d, cy: zone[1] + 0.65 * d, zone,
-        notaX: mg + 0.025 * W, notaBase: bandY - 0.06 * H, notaMaxW: 0.6 * W, notaMax: 0.083 * W });
+        notaX: mg + 0.025 * W, notaBase, notaMaxW: 0.6 * W, notaMax });
     } else {
       const bandH = 0.2 * H, bandY = H - bandH, colW = 0.44 * W - mg, r0 = 64 * q, rotBase = mg + 1.2 * r0;
       const d = Math.min(0.44 * (bandY - 2 * mg), 0.36 * colW), cx = mg + 0.56 * d, cy = bandY - 0.03 * H - 0.56 * d, nameTop = rotBase + 0.7 * r0;
       Object.assign(g, { bandH, bandY, r0, rotBase, rotX: mg, rotAlign: 'left', rotMaxW: colW, nameX: mg, nameAlign: 'left', nameTop, nameMaxW: colW,
-        nameMaxH: cy - 0.56 * d - 0.02 * H - nameTop, nameMax: 0.24 * colW, d, cx, cy, zone: [0.46 * W, mg, W - mg - 0.46 * W, bandY - 0.03 * H - mg],
+        nameMaxH: cy - 0.56 * d - 0.02 * H - nameTop, nameMax: 0.24 * colW, d, cx, cy, zone: [0.46 * W, mg + 0.03 * H, W - mg - 0.46 * W, bandY - 0.06 * H - mg - 0.03 * H],
         notaX: cx + 0.62 * d + 0.02 * W, notaBase: cy + 0.1 * d, notaMaxW: mg + colW - (cx + 0.62 * d + 0.02 * W), notaMax: 0.07 * colW });
     }
     g.logoH = 0.46 * g.bandH; g.logoX = mg + 0.008 * W; g.textoRight = W - mg - 0.008 * W; g.textoCy = g.bandY + g.bandH / 2;
@@ -1005,7 +1005,7 @@ function geoExp(v, dis) {
 const cajaExp = (v, dis) => geoExp(v, dis).zone || [0, 0, 1, 1];
 function fotosExp(dis, v) {
   const z = cajaExp(v, dis);
-  if (dis === 'estrella') return conIds([caja('galleta_choco', z[0], z[1], z[2], z[3], -6, 'detras')]);
+  if (dis === 'estrella') return conIds([caja('galleta_choco', z[0], z[1], z[2], z[3], -6, 'detras', 0.92)]);
   if (dis === 'oferta') return conIds(layoutOferta(v.oferta || 'combo', z));
   return [];
 }
@@ -1033,7 +1033,7 @@ async function cambiarTamanoExp(v, a, h) {
   const manualAntes = v.manual;
   v.ancho = a; v.alto = h;
   if (v.diseno !== 'lista' && v.fotos.length) {
-    if (!manualAntes) await repartirLista(v.fotos, cajaExp(v));
+    if (!manualAntes) await repartirLista(v.fotos, cajaExp(v), 0.84);
     else mapea(v.fotos, v.diseno);
   }
 }
@@ -1095,10 +1095,19 @@ function textosExp(ctx, v) {
       texto(ctx, l2, g.tx, baseCss(g.top + lh, lh, m), { font: FD(s), color: C.sol, maxW: g.w2 });
     });
     if (v.nota && g.notaMaxW > 60) {
-      const sn = ajustar(ctx, v.nota, FM, g.notaMaxW, g.notaMax, 20, 0), mn = metricas(ctx, FM(sn));
-      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), g.notaMaxW);
-      const ncx = modo === 'h' ? g.notaCx : W - mg - w / 2 - 0.02 * W;
-      const ncy = modo === 'h' ? g.notaCy : Math.min(g.top + 1.8 * s + mn.h * 0.75, g.blockTop - mn.h * 1.0);
+      let sn = ajustar(ctx, v.nota, FM, g.notaMaxW, g.notaMax, 20, 0), mn = metricas(ctx, FM(sn));
+      let w = Math.min(ancho(ctx, v.nota, FM(sn), 0), g.notaMaxW), ncx = g.notaCx, ncy = g.notaCy;
+      if (modo !== 'h') {
+        // 1.º a la derecha del precio (medido), si cabe; 2.º debajo del titular, a la derecha, sobre el bloque
+        const l2w = Math.min(ancho(ctx, l2, FD(s), 0), g.w2), x0 = g.tx + l2w + 0.025 * W, avail = W - mg - x0;
+        const yPrecio = g.top + lh * 1.5;
+        if (avail >= w * 0.8) {
+          if (avail < w) { sn = ajustar(ctx, v.nota, FM, avail, sn, 20, 0); mn = metricas(ctx, FM(sn)); w = Math.min(ancho(ctx, v.nota, FM(sn), 0), avail); }
+          ncx = x0 + avail / 2; ncy = yPrecio;
+        } else {
+          ncx = W - mg - w / 2 - 0.02 * W; ncy = Math.min(g.top + 1.8 * s + mn.h * 0.75, g.blockTop - mn.h * 1.0);
+        }
+      }
       G(ctx, 'nota', () => girar(ctx, ncx, ncy, 12, () => texto(ctx, v.nota, ncx - w / 2, ncy - mn.h / 2 + mn.fa, { font: FM(sn), color: C.sol, maxW: g.notaMaxW })));
     }
     const b = String(v.banda || ''), sb = ajustar(ctx, b, (z) => FT(700, z), g.textMaxW, g.textMax, 16, 0.08), mb = metricas(ctx, FT(700, sb));
@@ -1305,7 +1314,7 @@ PLANT.expositor = {
   nombre: 'Expositor exterior', grupo: 'carteles', w: 1200, h: 2000, m: 1, sombra: true, catalogo: true, catalogoCond: (v) => v.diseno === 'estrella',
   fondo: fondoExp, textos: textosExp, caja: (v) => cajaExp(v),
   dim: (v) => { const g = geoExp(v); return { w: g.W, h: g.H }; },
-  sinFotos: (v) => v.diseno === 'lista',
+  sinFotos: (v) => v.diseno === 'lista', kRep: 0.84,
   mexp: (v) => pxExpositor(v).w / geoExp(v).W,
   pxExp: (v) => { const p = pxExpositor(v); return [p.w, p.h]; },
   mm: (v) => { const g = geoExp(v); return [Math.round(g.a * 100) / 10, Math.round(g.h * 100) / 10]; },
@@ -1976,11 +1985,11 @@ function moverCapa(o, alFrente) {
 }
 const ROTS = [-6, 4, -2, 6, -5, 3, -4, 5];
 /* Reparte una lista de productos por filas dentro de una caja [x, y, ancho, alto] */
-async function repartirLista(L, caja) {
+async function repartirLista(L, caja, kRep) {
   L.forEach((o) => info(o));
   await Promise.all(Array.from(cargando));
   const [bx, by, bw, bh0] = caja;
-  const bh = bh0 * 0.96;
+  const bh = bh0 * (kRep || 0.96);
   const PASO = 0.92;
   const inf = L.map((o) => { const g = info(o); return { o, asp: ((g.bb.x1 - g.bb.x0) * g.w) / ((g.bb.y1 - g.bb.y0) * g.h) }; });
   const n = inf.length;
@@ -2014,7 +2023,7 @@ async function repartirLista(L, caja) {
 async function repartir() {
   const L = lista();
   if (!L.length) { aviso('No hay productos que repartir.'); return; }
-  await repartirLista(L, cajaDe(PLANT[estado.plantilla], vals()));
+  await repartirLista(L, cajaDe(PLANT[estado.plantilla], vals()), PLANT[estado.plantilla].kRep);
   vals().manual = false;
   guardarLocal(); confirmar(); pedir(); pintarSobre();
 }
