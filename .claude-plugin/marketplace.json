@@ -1,0 +1,12 @@
+{
+  "name": "el-yopal",
+  "description": "Plugins de Claude Code del proyecto El Yopal",
+  "owner": { "name": "Dagispert" },
+  "plugins": [
+    {
+      "name": "orquestar",
+      "source": "./plugins/orquestar",
+      "description": "Modo líder: Claude planea, reparte y revisa; Haiku explora y Sonnet programa."
+    }
+  ]
+}

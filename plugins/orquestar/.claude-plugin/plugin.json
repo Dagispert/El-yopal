@@ -1,0 +1,6 @@
+{
+  "name": "orquestar",
+  "version": "1.0.0",
+  "description": "Modo líder: Claude planea, reparte y revisa; un agente con Haiku explora y otro con Sonnet escribe el código.",
+  "author": { "name": "Dagispert" }
+}

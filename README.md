@@ -10,3 +10,14 @@ Identidad visual de El Yopal (kiosco Urban Express: café, galletas artesanas, s
 - `marca/scripts/`: `trace_logo.py` vectoriza el logotipo original; `make_svgs.py` genera los logotipos en cada tinta, el Solete y los iconos.
 
 Tipografías: Sansita, Figtree y Caveat Brush (todas gratuitas en Google Fonts).
+
+## Plugin «orquestar» de Claude Code
+
+Modo líder para tareas grandes: Claude planea, reparte y revisa; un agente con Haiku explora y otro con Sonnet escribe el código. Para instalarlo en cualquier ordenador:
+
+```
+/plugin marketplace add Dagispert/El-yopal
+/plugin install orquestar@el-yopal
+```
+
+Luego, en cualquier proyecto: `/orquestar:orquestar <tarea>`.
