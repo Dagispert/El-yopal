@@ -4,11 +4,11 @@ El Yopal es un kiosco de barrio con café recién hecho, galletas artesanas, sna
 
 - **Qué somos**: tu parada de cada día. Café para llevar, una galleta hecha ese día y lo que te haga falta de camino.
 - **Cómo nos vemos**: el logotipo rotulado a mano, el granate del toldo como color principal, el amarillo sol como acento y el Solete como personaje.
-- **De dónde viene**: el toldo granate con el logotipo y el rótulo URBAN EXPRESS, la madera cálida del mostrador, la pizarra escrita a mano de la puerta y el cartel de combos «2 productos por 3,45 €».
+- **De dónde viene**: el toldo granate con el logotipo y el rótulo URBAN EXPRESS, la madera cálida del mostrador, la pizarra escrita a mano de la puerta y el cartel de combos «3 productos por 3,45 €».
 
 ## Voz y tono
 
-- Tuteamos siempre. Frases cortas, como se habla en el mostrador: «Ya estamos abiertos», «El café ya está listo», «Elige 2 y listo».
+- Tuteamos siempre. Frases cortas, como se habla en el mostrador: «Ya estamos abiertos», «El café ya está listo», «Elige 3 y listo».
 - Con humor ligero y sin exagerar: «Pregunta seria: ¿equipo choco o equipo Lotus?».
 - Titulares de una a cuatro palabras. Los detalles van en el texto del post, no en la imagen.
 - Mayúsculas solo en el estilo `rotulo` (antetítulos, etiquetas y botones). Los titulares van en minúscula con la inicial en mayúscula.

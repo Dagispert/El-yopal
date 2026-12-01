@@ -1,6 +1,6 @@
 # PostOferta
 
-Post de promoción sobre `sol`: el precio es el titular y los productos se explican con ilustraciones a mano en círculos `crema`. Es la versión de marca del cartel «2 productos por 3,45 €» del kiosco.
+Post de promoción sobre `sol`: el precio es el titular y los productos se explican con ilustraciones a mano en círculos `crema`. Es la versión de marca del cartel «3 productos por 3,45 €» del kiosco.
 
 ## Qué pones tú
 - La oferta en dos líneas como mucho, con el precio dentro del titular.

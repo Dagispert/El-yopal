@@ -170,13 +170,13 @@ C["Precio"] = ('<!-- @dsCard group="Web" height=200 subtitle="Pegatina de precio
   .row { display: flex; gap: 32px; align-items: center; padding: 16px 8px; flex-wrap: wrap; }
 """, """<div class="row">
   <span class="yp-precio"><span><b>2,80 €</b><small>la galleta</small></span></span>
-  <span class="yp-precio" style="transform:rotate(6deg)"><span><small>2 productos</small><b>3,45 €</b></span></span>
+  <span class="yp-precio" style="transform:rotate(6deg)"><span><small>3 productos</small><b>3,45 €</b></span></span>
 </div>""", """# Precio
 
 Círculo `sol` con borde blanco, `sombra-pegatina` y el precio en el estilo `precio`, girado como si se hubiera pegado a mano.
 
 ## Qué pones tú
-El importe con coma decimal y el símbolo detrás, separado por un espacio: `2,80 €`. Una línea pequeña opcional en `rotulo` («la galleta», «2 productos»).
+El importe con coma decimal y el símbolo detrás, separado por un espacio: `2,80 €`. Una línea pequeña opcional en `rotulo` («la galleta», «3 productos»).
 
 ## Reglas
 Un precio por pieza. Gíralo entre -10° y 10°. Siempre encima del fondo, nunca sobre texto.
@@ -259,17 +259,17 @@ combo = lambda icon, txt: f'<div style="display:grid;justify-items:center;gap:18
 plus = '<span class="yp-display" style="font-size:110px;color:var(--granate);align-self:start;margin-top:30px">+</span>'
 po1 = f"""
 <p class="yp-rotulo" style="position:absolute;left:96px;top:96px;margin:0;font-size:38px;color:var(--granate-hondo)">Combínalos como quieras</p>
-<h2 class="yp-display" style="position:absolute;left:96px;top:160px;margin:0;font-size:230px;line-height:.86;color:var(--granate)">2 por<br>3,45 €</h2>
+<h2 class="yp-display" style="position:absolute;left:96px;top:160px;margin:0;font-size:230px;line-height:.86;color:var(--granate)">3 por<br>3,45 €</h2>
 <img src="{u('sol_tinta')}" alt="" style="position:absolute;right:60px;top:120px;width:300px;transform:rotate(12deg)">
 <div style="position:absolute;left:96px;right:96px;top:720px;display:flex;justify-content:space-between">{combo('il_lata','Bebida')}{plus}{combo('il_bolsa','Snack')}{plus}{combo('il_galleta','Dulce')}</div>
 <div style="position:absolute;left:0;right:0;bottom:0;height:190px;background:var(--granate);display:flex;align-items:center;justify-content:space-between;padding:0 96px">
-  <img src="{u('logo_crema')}" alt="" style="height:110px"><span class="yp-mano" style="font-size:54px;color:var(--sol)">elige 2 y listo</span>
+  <img src="{u('logo_crema')}" alt="" style="height:110px"><span class="yp-mano" style="font-size:54px;color:var(--sol)">elige 3 y listo</span>
 </div>
 """
 C["PostOferta"] = ('<!-- @dsCard group="Redes" height=600 subtitle="Post 4:5 de promoción (el combo del kiosco)" -->', post_style,
   f'<div class="row">{marco(420, po1, bg="sol")}</div>', """# PostOferta
 
-Post de promoción sobre `sol`: el precio es el titular y los productos se explican con ilustraciones a mano en círculos `crema`. Es la versión de marca del cartel «2 productos por 3,45 €» del kiosco.
+Post de promoción sobre `sol`: el precio es el titular y los productos se explican con ilustraciones a mano en círculos `crema`. Es la versión de marca del cartel «3 productos por 3,45 €» del kiosco.
 
 ## Qué pones tú
 - La oferta en dos líneas como mucho, con el precio dentro del titular.
