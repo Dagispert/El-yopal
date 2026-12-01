@@ -109,7 +109,7 @@
   #guardar-caja { border: 1px solid var(--linea); background: var(--crema); border-radius: 8px; padding: 10px; }
   #guardar-caja input { width: 100%; font: inherit; font-size: 16px; border: 2px solid var(--borde-campo); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #FFFFFF; }
   #guardar-caja label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; }
-  #nota-local { font-size: 13px; color: var(--suave); margin: 0; }
+  #nota-local, #nota-illustrator { font-size: 13px; color: var(--suave); margin: 0; }
 
   #aviso { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--tinta); color: var(--crema); padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; max-width: min(92vw, 460px); z-index: 10; }
 
@@ -187,7 +187,11 @@
       <ul class="lista" id="lista-productos" style="margin-top:10px"></ul>
     </section>
     <div id="acciones">
-      <button type="button" class="btn btn-primario" id="btn-descargar">Descargar PNG</button>
+      <div class="par" id="fila-descarga">
+        <button type="button" class="btn btn-primario" id="btn-descargar">Descargar PNG</button>
+        <button type="button" class="btn" id="btn-descargar-svg">Descargar SVG</button>
+      </div>
+      <p id="nota-illustrator">Para editarlo en Illustrator instala Sansita, Figtree y Caveat Brush (gratis en Google Fonts).</p>
       <div class="par">
         <button type="button" class="btn" id="btn-guardar">Guardar diseño</button>
         <button type="button" class="btn" id="btn-restablecer">Restablecer</button>
@@ -344,6 +348,8 @@ function bbox(im) {
   bbCache.set(im, r);
   return r;
 }
+/* Agrupa operaciones con nombre (capa/grupo en el SVG; en el canvas no hace nada) */
+function G(ctx, nombre, fn) { if (ctx.__svg) ctx.grupo(nombre, fn); else fn(); }
 function sombra(ctx, im, d) {
   if (!im || !d) return;
   const b = bbox(im);
@@ -354,6 +360,7 @@ function sombra(ctx, im, d) {
   const py = d.cy + ox * Math.sin(rot) + oy * Math.cos(rot);
   const rx = Math.max(40, d.dw * (b.x1 - b.x0) * 0.62);
   const ry = Math.max(14, rx * 0.16);
+  if (ctx.__svg) { ctx.sombraSvg(px, py - ry * 0.25, rx, ry); return; }
   ctx.save();
   ctx.translate(px, py - ry * 0.25);
   ctx.scale(1, ry / rx);
@@ -368,19 +375,20 @@ function sombra(ctx, im, d) {
 function logo(ctx, clave, xDer, y, h) {
   const im = img(ASSETS[clave]);
   const w = im ? h * im.naturalWidth / im.naturalHeight : h * 1.96;
-  if (im) ctx.drawImage(im, xDer - w, y, w, h);
+  if (im) G(ctx, 'logo', () => ctx.drawImage(im, xDer - w, y, w, h));
   return w;
 }
 function logoIzq(ctx, clave, x, y, h) {
   const im = img(ASSETS[clave]);
   const w = im ? h * im.naturalWidth / im.naturalHeight : h * 1.96;
-  if (im) ctx.drawImage(im, x, y, w, h);
+  if (im) G(ctx, 'logo', () => ctx.drawImage(im, x, y, w, h));
   return w;
 }
 function girar(ctx, cx, cy, deg, fn) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * RAD); ctx.translate(-cx, -cy); fn(); ctx.restore();
 }
 function rrect(ctx, x, y, w, h, r) {
+  if (ctx.__svg) { ctx.formaRect(x, y, w, h, typeof r === 'number' ? [r, r, r, r] : r); return; }
   const t = typeof r === 'number' ? [r, r, r, r] : r; // tl, tr, br, bl
   ctx.beginPath();
   ctx.moveTo(x + t[0], y);
@@ -390,13 +398,13 @@ function rrect(ctx, x, y, w, h, r) {
   ctx.lineTo(x, y + t[0]); ctx.arcTo(x, y, x + t[0], y, t[0]);
   ctx.closePath();
 }
-function circulo(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function circulo(ctx, x, y, r) { if (ctx.__svg) { ctx.formaCirculo(x, y, r); ctx.fill(); return; } ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
 function rotulo(t) { return String(t || '').toLocaleUpperCase('es'); }
 
 /* Pegatina de precio: círculo sol, borde blanco y sombra dura */
 function pegatinaPrecio(ctx, cx, cy, inner, deg, precio, size, sub) {
   const R = inner / 2 + 7;
-  girar(ctx, cx, cy, deg, () => {
+  G(ctx, 'precio', () => girar(ctx, cx, cy, deg, () => {
     ctx.fillStyle = C.hondo; circulo(ctx, cx + 4, cy + 5, R);
     ctx.fillStyle = '#FFFFFF'; circulo(ctx, cx, cy, R);
     ctx.fillStyle = C.sol; circulo(ctx, cx, cy, inner / 2);
@@ -411,18 +419,18 @@ function pegatinaPrecio(ctx, cx, cy, inner, deg, precio, size, sub) {
     } else {
       texto(ctx, precio, cx, baseCss(cy - s / 2, s, mp), { font: FD(s), color: C.hondo, align: 'center' });
     }
-  });
+  }));
 }
 /* Etiqueta en píldora, con giro desde su centro */
 function pildora(ctx, x, y, deg, t, size, bg, fg) {
   const font = FT(700, size), ls = 0.08 * size;
   const m = metricas(ctx, font);
   const w = ancho(ctx, t, font, ls) + 60, h = m.h + 28;
-  girar(ctx, x + w / 2, y + h / 2, deg, () => {
+  G(ctx, 'etiqueta', () => girar(ctx, x + w / 2, y + h / 2, deg, () => {
     ctx.fillStyle = bg; rrect(ctx, x, y, w, h, h / 2); ctx.fill();
     ctx.strokeStyle = C.hondo; ctx.lineWidth = 2; rrect(ctx, x + 1, y + 1, w - 2, h - 2, h / 2 - 1); ctx.stroke();
     texto(ctx, t, x + 30, y + 14 + m.fa, { font, color: fg, ls });
-  });
+  }));
 }
 function lienzoBase(ctx, w, h, color) { ctx.fillStyle = color; ctx.fillRect(0, 0, w, h); }
 
@@ -453,18 +461,22 @@ function info(o) {
   const w = o.ancho, h = w * ar;
   return { im, w, h, ar, bb, l: { x0: (bb.x0 - 0.5) * w, x1: (bb.x1 - 0.5) * w, y0: (bb.y0 - 0.5) * h, y1: (bb.y1 - 0.5) * h } };
 }
-function dibObj(ctx, o, conSombra) {
+function dibObj(ctx, o, conSombra, n) {
   const g = info(o);
   if (!g.im) return;
-  if (conSombra) sombra(ctx, g.im, { cx: o.x, cy: o.y, dw: g.w, dh: g.h, deg: o.giro });
-  ctx.save();
-  ctx.translate(o.x, o.y);
-  ctx.rotate(o.giro * RAD);
-  ctx.drawImage(g.im, -g.w / 2, -g.h / 2, g.w, g.h);
-  ctx.restore();
+  G(ctx, 'producto-' + n, () => {
+    if (conSombra) G(ctx, 'sombra-' + n, () => sombra(ctx, g.im, { cx: o.x, cy: o.y, dw: g.w, dh: g.h, deg: o.giro }));
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.giro * RAD);
+    ctx.drawImage(g.im, -g.w / 2, -g.h / 2, g.w, g.h);
+    ctx.restore();
+  });
 }
 function productos(ctx, T, v, capa) {
-  (v.fotos || []).forEach((o) => { if ((o.capa || 'detras') === capa) dibObj(ctx, o, T.sombra); });
+  G(ctx, 'productos-' + capa, () => {
+    (v.fotos || []).forEach((o, i) => { if ((o.capa || 'detras') === capa) dibObj(ctx, o, T.sombra, i + 1); });
+  });
 }
 
 /* ---------- Plantillas: dibujo (fondo / textos) ---------- */
@@ -474,10 +486,10 @@ function textosProducto(ctx, v) {
   const ante = rotulo(v.antetitulo);
   const sa = ajustar(ctx, ante, (s) => FT(700, s), 888 - lw - 30, 34, 18, 0.08);
   const ma = metricas(ctx, FT(700, sa));
-  texto(ctx, ante, 96, 127 - ma.h / 2 + ma.fa, { font: FT(700, sa), color: C.sol, ls: 0.08 * sa });
+  G(ctx, 'antetitulo', () => texto(ctx, ante, 96, 127 - ma.h / 2 + ma.fa, { font: FT(700, sa), color: C.sol, ls: 0.08 * sa }));
 
   const r = envolver(ctx, v.nombre, FD, { maxW: 888, maxLines: 2, max: 190, min: 72, lh: 0.88 });
-  lineas(ctx, r, FD, 96, 190, 0.88, { color: C.crema, maxW: 888 });
+  G(ctx, 'titular', () => lineas(ctx, r, FD, 96, 190, 0.88, { color: C.crema, maxW: 888 }));
 
   const precio = normPrecio(v.precio);
   if (precio) pegatinaPrecio(ctx, 862, 642, 230, -8, precio, 60, rotulo(v.textoPrecio));
@@ -487,10 +499,10 @@ function textosProducto(ctx, v) {
     const m = metricas(ctx, FM(s));
     const w = Math.min(ancho(ctx, v.nota, FM(s), 0), 800);
     const top = 1200 - m.h;
-    girar(ctx, 96 + w / 2, top + m.h / 2, -6, () => texto(ctx, v.nota, 96, top + m.fa, { font: FM(s), color: C.sol, maxW: 800 }));
+    G(ctx, 'nota', () => girar(ctx, 96 + w / 2, top + m.h / 2, -6, () => texto(ctx, v.nota, 96, top + m.fa, { font: FM(s), color: C.sol, maxW: 800 })));
   }
   const mf = metricas(ctx, FT(700, 26));
-  texto(ctx, 'URBAN EXPRESS · CAFÉ & GALLETAS', 96, 1278 - mf.fd, { font: FT(700, 26), color: C.crema, ls: 0.08 * 26, alpha: 0.85, maxW: 888 });
+  G(ctx, 'pie', () => texto(ctx, 'URBAN EXPRESS · CAFÉ & GALLETAS', 96, 1278 - mf.fd, { font: FT(700, 26), color: C.crema, ls: 0.08 * 26, alpha: 0.85, maxW: 888 }));
 }
 
 function fondoNovedad(ctx) {
@@ -499,7 +511,7 @@ function fondoNovedad(ctx) {
 }
 function textosNovedad(ctx, v) {
   const sol = img(ASSETS['solete_' + (v.cara || 'sorpresa')]);
-  if (sol) girar(ctx, 900, 180, 10, () => ctx.drawImage(sol, 790, 70, 220, 220 * sol.naturalHeight / sol.naturalWidth));
+  if (sol) G(ctx, 'solete', () => girar(ctx, 900, 180, 10, () => ctx.drawImage(sol, 790, 70, 220, 220 * sol.naturalHeight / sol.naturalWidth)));
   const et = rotulo(v.etiqueta);
   if (et) {
     const s = ajustar(ctx, et, (z) => FT(700, z), 500, 30, 16, 0.08);
@@ -507,10 +519,10 @@ function textosNovedad(ctx, v) {
   }
   const s = ajustar(ctx, v.nombre || '', FD, 640, 200, 80, 0);
   const m = metricas(ctx, FD(s));
-  texto(ctx, v.nombre || '', 96, baseCss(820, 0.9 * s, m), { font: FD(s), color: C.granate, maxW: 640 });
+  G(ctx, 'titular', () => texto(ctx, v.nombre || '', 96, baseCss(820, 0.9 * s, m), { font: FD(s), color: C.granate, maxW: 640 }));
 
   const r = envolver(ctx, v.descripcion, (z) => FT(500, z), { maxW: 620, maxLines: 2, max: 36, min: 24, lh: 1.35 });
-  lineas(ctx, r, (z) => FT(500, z), 96, 1020, 1.35, { color: C.tinta, maxW: 620 });
+  G(ctx, 'descripcion', () => lineas(ctx, r, (z) => FT(500, z), 96, 1020, 1.35, { color: C.tinta, maxW: 620 }));
 
   const precio = normPrecio(v.precio);
   if (precio) pegatinaPrecio(ctx, 867, 997, 220, 8, precio, 56, '');
@@ -532,33 +544,35 @@ function fondoPalabra(ctx, v) {
   const lh = 0.86 * size;
   const top0 = 90 + Math.max(0, (5 * 0.86 * base - 5 * lh) / 2);
   const m = metricas(ctx, FD(size));
-  for (let i = 0; i < 5; i++) {
-    const b = baseCss(top0 + i * lh, lh, m);
-    if (i % 2 === 0) texto(ctx, t, x, b, { font: FD(size), color: C.crema, maxW: 1090 });
-    else texto(ctx, t, x, b, { font: FD(size), color: C.sol, stroke: 4, maxW: 1090 });
-  }
+  G(ctx, 'palabra-repetida', () => {
+    for (let i = 0; i < 5; i++) {
+      const b = baseCss(top0 + i * lh, lh, m);
+      if (i % 2 === 0) texto(ctx, t, x, b, { font: FD(size), color: C.crema, maxW: 1090 });
+      else texto(ctx, t, x, b, { font: FD(size), color: C.sol, stroke: 4, maxW: 1090 });
+    }
+  });
 }
 function textosPalabra(ctx, v) {
-  ctx.fillStyle = C.hondo; ctx.fillRect(0, 1150, 1080, 200);
+  G(ctx, 'banda', () => { ctx.fillStyle = C.hondo; ctx.fillRect(0, 1150, 1080, 200); });
   const lw = logo(ctx, 'logo_crema', 984, 1250 - 55, 110);
   const frase = rotulo(v.frase);
   const s = ajustar(ctx, frase, (z) => FT(700, z), 888 - lw - 30, 34, 18, 0.08);
   const mf = metricas(ctx, FT(700, s));
-  texto(ctx, frase, 96, 1250 - mf.h / 2 + mf.fa, { font: FT(700, s), color: C.crema, ls: 0.08 * s });
+  G(ctx, 'frase', () => texto(ctx, frase, 96, 1250 - mf.h / 2 + mf.fa, { font: FT(700, s), color: C.crema, ls: 0.08 * s }));
 }
 
 function fondoEncuesta(ctx) { lienzoBase(ctx, 1080, 1920, C.granate); }
 function textosEncuesta(ctx, v) {
   const ante = rotulo(v.antetitulo);
   const ma = metricas(ctx, FT(700, 44));
-  texto(ctx, ante, 540, 260 + ma.fa, { font: FT(700, 44), color: C.sol, align: 'center', ls: 0.08 * 44, maxW: 888 });
+  G(ctx, 'antetitulo', () => texto(ctx, ante, 540, 260 + ma.fa, { font: FT(700, 44), color: C.sol, align: 'center', ls: 0.08 * 44, maxW: 888 }));
   const r = envolver(ctx, v.pregunta, FD, { maxW: 888, maxLines: 5, max: 150, min: 60, lh: 0.92, maxH: 700 });
-  lineas(ctx, r, FD, 540, 340, 0.92, { color: C.crema, align: 'center', maxW: 888 });
-  ctx.fillStyle = C.crema; rrect(ctx, 150, 1500, 780, 150, 75); ctx.fill();
+  G(ctx, 'pregunta', () => lineas(ctx, r, FD, 540, 340, 0.92, { color: C.crema, align: 'center', maxW: 888 }));
+  G(ctx, 'boton', () => { ctx.fillStyle = C.crema; rrect(ctx, 150, 1500, 780, 150, 75); ctx.fill(); });
   const bt = rotulo(v.boton);
   const s = ajustar(ctx, bt, (z) => FT(700, z), 680, 36, 18, 0.08);
   const mb = metricas(ctx, FT(700, s));
-  texto(ctx, bt, 540, 1575 - mb.h / 2 + mb.fa, { font: FT(700, s), color: C.suave, align: 'center', ls: 0.08 * s, maxW: 680 });
+  G(ctx, 'texto-boton', () => texto(ctx, bt, 540, 1575 - mb.h / 2 + mb.fa, { font: FT(700, s), color: C.suave, align: 'center', ls: 0.08 * s, maxW: 680 }));
   const im = img(ASSETS.logo_crema);
   const lw = im ? 110 * im.naturalWidth / im.naturalHeight : 215;
   logo(ctx, 'logo_crema', 540 + lw / 2, 1700, 110);
@@ -576,13 +590,13 @@ function textosCartel(ctx, v) {
   const rt = 'COMBÍNALOS COMO QUIERAS';
   const w100 = ancho(ctx, rt, FT(800, 100), 12);
   const sr = 100 * 785 / w100;
-  texto(ctx, rt, 103, 168, { font: FT(800, sr), color: C.hondo, ls: 0.12 * sr });
+  G(ctx, 'rotulo', () => texto(ctx, rt, 103, 168, { font: FT(800, sr), color: C.hondo, ls: 0.12 * sr }));
   // Solete a una tinta arriba a la derecha
   const st = img(ASSETS.solete_tinta);
-  if (st) ctx.drawImage(st, 1037 - 120, 248 - 120, 240, 240);
+  if (st) G(ctx, 'solete', () => ctx.drawImage(st, 1037 - 120, 248 - 120, 240, 240));
   // Banda granate con el logo a la izquierda
   const by = bandaY(v);
-  ctx.fillStyle = C.granate; ctx.fillRect(0, by, W, H - by);
+  G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(0, by, W, H - by); });
   const lh0 = 188, ly = by + (H - by) / 2 - lh0 / 2;
   logoIzq(ctx, 'logo_crema', 87, ly, lh0);
 
@@ -592,18 +606,20 @@ function textosCartel(ctx, v) {
   const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
   const s1 = ajustar(ctx, l1, FD, 700, 260, 90, 0), s2 = ajustar(ctx, l2, FD, 880, 260, 90, 0);
   const s = Math.min(s1, s2), lh = 0.9 * s, m = metricas(ctx, FD(s));
-  texto(ctx, l1, 110, baseCss(170, lh, m), { font: FD(s), color: C.granate, maxW: 700 });
-  texto(ctx, l2, 110, baseCss(170 + lh, lh, m), { font: FD(s), color: C.granate, maxW: 880 });
+  G(ctx, 'titular', () => {
+    texto(ctx, l1, 110, baseCss(170, lh, m), { font: FD(s), color: C.granate, maxW: 700 });
+    texto(ctx, l2, 110, baseCss(170 + lh, lh, m), { font: FD(s), color: C.granate, maxW: 880 });
+  });
   if (v.nota) {
     const sn = ajustar(ctx, v.nota, FM, 340, 70, 36, 0);
     const mn = metricas(ctx, FM(sn));
     const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), 340);
-    girar(ctx, 640 + w / 2, 660 + mn.h / 2, 19, () => texto(ctx, v.nota, 640, 660 + mn.fa, { font: FM(sn), color: C.granate, maxW: 340 }));
+    G(ctx, 'nota', () => girar(ctx, 640 + w / 2, 660 + mn.h / 2, 19, () => texto(ctx, v.nota, 640, 660 + mn.fa, { font: FM(sn), color: C.granate, maxW: 340 })));
   }
   const b = String(v.banda || '');
   const sb = ajustar(ctx, b, (z) => FT(700, z), 580, 44, 22, 0.08);
   const mb = metricas(ctx, FT(700, sb));
-  texto(ctx, b, 1020, 1445 - mb.fd, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: 580 });
+  G(ctx, 'texto-banda', () => texto(ctx, b, 1020, 1445 - mb.fd, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: 580 }));
   ctx.restore();
 }
 
@@ -771,6 +787,13 @@ function pedir() {
   raf = requestAnimationFrame(() => { raf = 0; pintarVista(); });
 }
 /* Orden: fondo, productos de detrás, textos y logo, productos de delante. Nunca dibuja la selección. */
+function dibujarPieza(ctx, id, v) {
+  const T = PLANT[id];
+  G(ctx, 'fondo', () => T.fondo(ctx, v));
+  productos(ctx, T, v, 'detras');
+  G(ctx, 'textos', () => T.textos(ctx, v));
+  productos(ctx, T, v, 'delante');
+}
 function render(ctx, id, v, m) {
   const T = PLANT[id];
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -780,10 +803,161 @@ function render(ctx, id, v, m) {
   ctx.imageSmoothingQuality = 'high';
   ctx.letterSpacing = '0px';
   faltan = false;
-  T.fondo(ctx, v);
-  productos(ctx, T, v, 'detras');
-  T.textos(ctx, v);
-  productos(ctx, T, v, 'delante');
+  dibujarPieza(ctx, id, v);
+}
+
+/* ---------- Salida SVG ----------
+   La pieza se dibuja con el mismo código que el canvas, pero sobre un contexto que graba SVG:
+   lo que se ve y lo que se exporta salen de la misma fuente. */
+const nf = (n) => String(Math.round(n * 100) / 100);
+const xe = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FAMILIAS = { Sansita: "Sansita, serif", Figtree: "Figtree, sans-serif", 'Caveat Brush': "'Caveat Brush', cursive" };
+function leerFuente(f) {
+  const m = /^(?:(\d{3})\s+)?([\d.]+)px\s+(?:"([^"]+)"|([^,]+))/.exec(f) || [];
+  const fam = m[3] || (m[4] || 'Figtree').trim();
+  return { peso: m[1] || '400', tam: m[2] || '16', fam: FAMILIAS[fam] || fam };
+}
+function trazoRect(x, y, w, h, t) {
+  const [a, b, c, d] = t;
+  const arco = (r, dx, dy) => (r > 0 ? ` A${nf(r)} ${nf(r)} 0 0 1 ${nf(dx)} ${nf(dy)}` : '');
+  return `M${nf(x + a)} ${nf(y)} H${nf(x + w - b)}${arco(b, x + w, y + b)} V${nf(y + h - c)}${arco(c, x + w - c, y + h)} H${nf(x + d)}${arco(d, x, y + h - d)} V${nf(y + a)}${arco(a, x + a, y)} Z`;
+}
+class SvgCtx {
+  constructor(w, h, medidor, datos) {
+    this.__svg = true; this.w = w; this.h = h; this.med = medidor; this.datos = datos;
+    this.out = []; this.defs = []; this.pila = []; this.M = [1, 0, 0, 1, 0, 0]; this.forma = null;
+    this.fillStyle = '#000000'; this.strokeStyle = '#000000'; this.lineWidth = 1; this.lineJoin = 'miter'; this.miterLimit = 10;
+    this.globalAlpha = 1; this.textAlign = 'left'; this.textBaseline = 'alphabetic';
+    this._font = '10px sans-serif'; this._ls = '0px'; this.nombres = {}; this.nSombra = 0;
+  }
+  set font(f) { this._font = f; this.med.font = f; }
+  get font() { return this._font; }
+  set letterSpacing(v) { this._ls = v; this.med.letterSpacing = v; }
+  get letterSpacing() { return this._ls; }
+  measureText(t) { return this.med.measureText(t); }
+  save() { this.pila.push({ M: this.M.slice(), f: this.fillStyle, s: this.strokeStyle, lw: this.lineWidth, a: this.globalAlpha, lj: this.lineJoin, ml: this.miterLimit }); }
+  restore() { const p = this.pila.pop(); if (p) { this.M = p.M; this.fillStyle = p.f; this.strokeStyle = p.s; this.lineWidth = p.lw; this.globalAlpha = p.a; this.lineJoin = p.lj; this.miterLimit = p.ml; } }
+  mul(N) {
+    const M = this.M;
+    this.M = [M[0] * N[0] + M[2] * N[1], M[1] * N[0] + M[3] * N[1], M[0] * N[2] + M[2] * N[3], M[1] * N[2] + M[3] * N[3], M[0] * N[4] + M[2] * N[5] + M[4], M[1] * N[4] + M[3] * N[5] + M[5]];
+  }
+  translate(x, y) { this.mul([1, 0, 0, 1, x, y]); }
+  rotate(r) { const c = Math.cos(r), s = Math.sin(r); this.mul([c, s, -s, c, 0, 0]); }
+  scale(x, y) { this.mul([x, 0, 0, y, 0, 0]); }
+  tr() {
+    const M = this.M;
+    if (M[0] === 1 && M[1] === 0 && M[2] === 0 && M[3] === 1) return M[4] === 0 && M[5] === 0 ? '' : ` transform="translate(${nf(M[4])} ${nf(M[5])})"`;
+    return ` transform="matrix(${M.map((n, i) => (i < 4 ? +n.toFixed(5) : +n.toFixed(2))).join(' ')})"`;
+  }
+  op() { return this.globalAlpha < 1 ? ` opacity="${nf(this.globalAlpha)}"` : ''; }
+  grupo(nombre, fn) {
+    const n = this.nombres[nombre] = (this.nombres[nombre] || 0) + 1;
+    this.out.push(`<g id="${nombre}${n > 1 ? '-' + n : ''}">`);
+    fn();
+    this.out.push('</g>');
+  }
+  fillRect(x, y, w, h) { this.out.push(`<rect x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" fill="${this.fillStyle}"${this.op()}${this.tr()}/>`); }
+  formaRect(x, y, w, h, t) { this.forma = { k: 'rect', x, y, w, h, t }; }
+  formaCirculo(x, y, r) { this.forma = { k: 'circ', x, y, r }; }
+  elemento(atrib) {
+    const f = this.forma;
+    if (!f) return;
+    if (f.k === 'circ') this.out.push(`<circle cx="${nf(f.x)}" cy="${nf(f.y)}" r="${nf(f.r)}" ${atrib}${this.op()}${this.tr()}/>`);
+    else if (f.t.every((r) => r === f.t[0])) this.out.push(`<rect x="${nf(f.x)}" y="${nf(f.y)}" width="${nf(f.w)}" height="${nf(f.h)}"${f.t[0] ? ` rx="${nf(f.t[0])}"` : ''} ${atrib}${this.op()}${this.tr()}/>`);
+    else this.out.push(`<path d="${trazoRect(f.x, f.y, f.w, f.h, f.t)}" ${atrib}${this.op()}${this.tr()}/>`);
+  }
+  beginPath() {}
+  fill() { this.elemento(`fill="${this.fillStyle}"`); }
+  stroke() { this.elemento(`fill="none" stroke="${this.strokeStyle}" stroke-width="${nf(this.lineWidth)}" stroke-linejoin="${this.lineJoin}"`); }
+  texto(t, x, y, contorno) {
+    const f = leerFuente(this._font), ls = parseFloat(this._ls) || 0;
+    const col = contorno ? `fill="none" stroke="${this.strokeStyle}" stroke-width="${nf(this.lineWidth)}" stroke-linejoin="${this.lineJoin}" stroke-miterlimit="${this.miterLimit}"` : `fill="${this.fillStyle}"`;
+    this.out.push(`<text x="${nf(x)}" y="${nf(y)}" font-family="${xe(f.fam)}" font-weight="${f.peso}" font-size="${nf(+f.tam)}"${ls ? ` letter-spacing="${nf(ls)}"` : ''} ${col}${this.op()}${this.tr()}>${xe(t)}</text>`);
+  }
+  fillText(t, x, y) { this.texto(t, x, y, false); }
+  strokeText(t, x, y) { this.texto(t, x, y, true); }
+  drawImage(im, x, y, w, h) {
+    const d = this.datos, m = d.marca.get(im.src);
+    if (m) {
+      this.out.push(`<g${this.tr()}><svg x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" viewBox="${m.vb}" preserveAspectRatio="none" overflow="visible">${m.inner}</svg></g>`);
+      return;
+    }
+    // resolución: el doble del tamaño con el que se dibuja (máx. 2000 px) para no inflar el archivo
+    const dib = Math.max(w, h) * Math.hypot(this.M[0], this.M[1]);
+    const lado = Math.round(Math.min(2000, Math.max(500, dib * 2), Math.max(im.naturalWidth, im.naturalHeight)) / 100) * 100;
+    const clave = im.src + '|' + lado;
+    let url = d.fotos.get(clave);
+    if (!url) {
+      const c = document.createElement('canvas');
+      const k = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight));
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      url = c.toDataURL('image/png');
+      d.fotos.set(clave, url);
+    }
+    this.out.push(`<image x="${nf(x)}" y="${nf(y)}" width="${nf(w)}" height="${nf(h)}" preserveAspectRatio="none" xlink:href="${url}"${this.tr()}/>`);
+  }
+  /* Sombra suave: elipse granate hondo al 25 % con desenfoque */
+  sombraSvg(cx, cy, rx, ry) {
+    const id = 'desenfoque-' + (++this.nSombra);
+    this.defs.push(`<filter id="${id}" x="-60%" y="-250%" width="220%" height="600%"><feGaussianBlur stdDeviation="${nf(rx * 0.2)} ${nf(ry * 0.35)}"/></filter>`);
+    this.out.push(`<ellipse cx="${nf(cx)}" cy="${nf(cy)}" rx="${nf(rx * 0.66)}" ry="${nf(ry * 0.66)}" fill="#4A0E18" fill-opacity="0.25" filter="url(#${id})"${this.tr()}/>`);
+  }
+  salida(nombre, mm) {
+    const dim = mm ? `width="${mm[0]}mm" height="${mm[1]}mm"` : `width="${this.w}" height="${this.h}"`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ${dim} viewBox="0 0 ${this.w} ${this.h}">\n<title>${xe(nombre)}</title>\n<defs>\n${this.defs.join('\n')}\n</defs>\n${this.out.join('\n')}\n</svg>\n`;
+  }
+}
+function pedirTexto(url) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', url);
+    x.onload = () => ((x.status === 200 || x.status === 0) && x.responseText ? res(x.responseText) : rej(new Error('sin SVG')));
+    x.onerror = () => rej(new Error('sin SVG'));
+    x.send();
+  });
+}
+const marcaSvg = new Map();
+async function cargarMarcaSvg() {
+  for (const k of Object.keys(ASSETS).filter((k) => /^(logo|solete)_/.test(k))) {
+    const url = new URL(ASSETS[k], location.href).href;
+    if (marcaSvg.has(url)) continue;
+    const t = await pedirTexto(ASSETS[k]);
+    const raiz = /<svg\b([^>]*)>/i.exec(t);
+    const vb = /viewBox="([^"]+)"/i.exec(raiz ? raiz[1] : '');
+    if (!raiz || !vb) throw new Error('SVG de marca sin viewBox');
+    const inner = t.slice(raiz.index + raiz[0].length, t.lastIndexOf('</svg>')).replace(/<title>[\s\S]*?<\/title>/gi, '').trim();
+    marcaSvg.set(url, { vb: vb[1], inner });
+  }
+}
+async function construirSvg(id, v) {
+  await cargarMarcaSvg();
+  const T = PLANT[id];
+  const datos = { marca: marcaSvg, fotos: new Map() };
+  const med = document.createElement('canvas').getContext('2d');
+  let S;
+  for (let i = 0; i < 4; i++) {
+    S = new SvgCtx(T.w, T.h, med, datos);
+    faltan = false;
+    dibujarPieza(S, id, v);
+    if (!faltan) break;
+    await Promise.all(Array.from(cargando));
+  }
+  return S.salida('El Yopal · ' + T.nombre, T.m === 2 ? [297, 420] : null);
+}
+async function descargarSvg() {
+  const btn = $('btn-descargar-svg');
+  btn.disabled = true;
+  try {
+    const svg = await construirSvg(estado.plantilla, vals());
+    if (window.__estudioPrueba) window.__estudioPrueba.svg = svg;
+    const fecha = new Date().toISOString().slice(0, 10);
+    await caps.dl.save({ filename: 'yopal-' + estado.plantilla + '-' + fecha + '.svg', data: new Blob([svg], { type: 'image/svg+xml' }) });
+    aviso('Descargado.');
+  } catch (e) {
+    aviso(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se ha podido descargar el SVG.');
+  }
+  btn.disabled = false;
 }
 const lienzo = $('lienzo');
 const sobre = $('sobre');
@@ -1376,11 +1550,12 @@ async function iniciar() {
   });
   $('btn-repartir').addEventListener('click', repartir);
   $('btn-descargar').addEventListener('click', descargar);
+  $('btn-descargar-svg').addEventListener('click', descargarSvg);
   $('btn-subir').addEventListener('click', () => $('archivo-foto').click());
   $('archivo-foto').addEventListener('change', (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (fl.length) subirFotos(fl); });
   $('foto-borrar-si').addEventListener('click', borrarFoto);
   $('foto-borrar-no').addEventListener('click', () => { fotoPorBorrar = null; pintarBiblioteca(); });
-  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY };
+  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY, construirSvg };
 
   await cargarFuentes();
   listo = true;
@@ -1394,7 +1569,8 @@ async function iniciar() {
   $('btn-guardar').hidden = sinDb;
   $('sec-disenos').hidden = sinDb;
   $('subir-caja').hidden = sinAssets;
-  $('btn-descargar').hidden = sinDl;
+  $('fila-descarga').hidden = sinDl;
+  $('nota-illustrator').hidden = sinDl;
   $('nota-local').hidden = !(sinDb || sinAssets || sinDl);
   pintarBiblioteca();
   if (caps.db) {
