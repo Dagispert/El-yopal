@@ -113,6 +113,13 @@
 
   #aviso { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--tinta); color: var(--crema); padding: 10px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; max-width: min(92vw, 460px); z-index: 10; }
 
+  #barra-vista { display: flex; gap: 8px; margin-bottom: 10px; align-self: center; }
+  .btn-ic { width: 42px; height: 38px; padding: 0; font-size: 20px; line-height: 1; }
+  #bloque-tres select { font: inherit; font-size: 16px; border: 2px solid var(--borde-campo); border-radius: 10px; background: #FFFFFF; padding: 0 8px; }
+  .cat { display: flex; align-items: center; gap: 8px; }
+  .cat img { width: 36px; height: 36px; object-fit: contain; background: var(--crema); border-radius: 6px; padding: 2px; flex: none; }
+  .cat .t { min-width: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+  .cat .t small { display: block; font-weight: 500; color: var(--suave); }
   @media (max-width: 899px) {
     #app { display: block; height: auto; }
     #barra { border-right: 0; border-bottom: 1px solid var(--linea); overflow: visible; }
@@ -125,6 +132,27 @@
 <div id="app">
   <aside id="barra" aria-label="Plantillas y biblioteca">
     <img id="logo" alt="El Yopal">
+    <section class="grupo" id="sec-catalogo" aria-labelledby="t-catalogo" hidden>
+      <h2 id="t-catalogo">Catálogo</h2>
+      <ul class="lista" id="lista-catalogo"></ul>
+      <p class="mini-ayuda" id="sin-catalogo">Aún no hay productos.</p>
+      <div class="fila" style="margin-top:8px">
+        <button type="button" class="btn btn-peq" id="btn-nuevo-prod">Nuevo producto</button>
+        <button type="button" class="btn btn-peq" id="btn-ejemplos" hidden>Añadir productos de ejemplo</button>
+      </div>
+      <div class="confirmar" id="form-prod" hidden>
+        <div class="campo"><label for="prod-nombre">Nombre</label><input type="text" id="prod-nombre" maxlength="40"></div>
+        <div class="campo"><label for="prod-precio">Precio</label><input type="text" id="prod-precio" maxlength="12"></div>
+        <div class="campo"><label for="prod-categoria">Categoría</label>
+          <select id="prod-categoria"><option value="galletas">galletas</option><option value="cafés">cafés</option><option value="bebidas">bebidas</option><option value="snacks">snacks</option><option value="dulces">dulces</option></select></div>
+        <div class="campo"><label for="prod-foto">Foto</label><select id="prod-foto"></select></div>
+        <div class="fila" style="margin:8px 0"><button type="button" class="btn btn-peq" id="btn-prod-subir">Subir foto</button></div>
+        <div class="fila">
+          <button type="button" class="btn btn-peq btn-primario" id="prod-guardar">Guardar</button>
+          <button type="button" class="btn btn-peq" id="prod-cancelar">Cancelar</button>
+        </div>
+      </div>
+    </section>
     <nav aria-label="Plantillas">
       <div class="grupo">
         <h2>Instagram</h2>
@@ -166,6 +194,10 @@
   </aside>
 
   <main id="vista" aria-label="Vista previa">
+    <div id="barra-vista">
+      <button type="button" class="btn btn-ic" id="btn-deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)" disabled>↶</button>
+      <button type="button" class="btn btn-ic" id="btn-rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)" disabled>↷</button>
+    </div>
     <div id="marco">
       <canvas id="lienzo" width="1080" height="1350" role="img" aria-label="Vista previa de la pieza"></canvas>
       <canvas id="sobre" aria-hidden="true"></canvas>
@@ -184,6 +216,10 @@
         <button type="button" class="btn btn-peq" id="btn-repartir">Repartir productos</button>
       </div>
       <p class="ayuda" id="msg-anadir" hidden>Ahora elige una foto en «Mis fotos».</p>
+      <div id="elegir-catalogo" hidden>
+        <p class="ayuda">O elige uno del catálogo:</p>
+        <ul class="lista" id="lista-elegir-catalogo"></ul>
+      </div>
       <ul class="lista" id="lista-productos" style="margin-top:10px"></ul>
     </section>
     <div id="acciones">
@@ -192,6 +228,13 @@
         <button type="button" class="btn" id="btn-descargar-svg">Descargar SVG</button>
       </div>
       <p id="nota-illustrator">Para editarlo en Illustrator instala Sansita, Figtree y Caveat Brush (gratis en Google Fonts).</p>
+      <div id="bloque-tres" hidden>
+        <div class="par">
+          <button type="button" class="btn btn-primario" id="btn-tres">Descargar los 3 formatos</button>
+          <select id="formato-salida" aria-label="Formato de archivo"><option value="png">PNG</option><option value="svg">SVG</option></select>
+        </div>
+        <p class="ayuda">Cartel, post e historia con los mismos textos y productos.</p>
+      </div>
       <div class="par">
         <button type="button" class="btn" id="btn-guardar">Guardar diseño</button>
         <button type="button" class="btn" id="btn-restablecer">Restablecer</button>
@@ -623,6 +666,68 @@ function textosCartel(ctx, v) {
   ctx.restore();
 }
 
+
+/* ---------- Ofertas en post e historia: misma base visual que el cartel ---------- */
+const OF = {
+  post: { w: 1080, h: 1350, rot: { x: 96, base: 118, max: 700, size: 28 }, sol: { cx: 904, cy: 176, s: 160 }, tit: { top: 250, max: 230, w1: 700, w2: 888 },
+    nota: { x: 700, top: 700, max: 56, w: 290 }, bandaY: 1150, cy: 1250, logoH: 110, textoW: 560, caja: [80, 740, 920, 390] },
+  hist: { w: 1080, h: 1920, rot: { x: 96, base: 274, max: 640, size: 30 }, sol: { cx: 894, cy: 340, s: 180 }, tit: { top: 470, max: 260, w1: 700, w2: 888 },
+    nota: { x: 690, top: 1020, max: 62, w: 300 }, bandaY: 1500, cy: 1580, logoH: 120, textoW: 520, caja: [60, 1040, 960, 430] }
+};
+function fondoOferta(F) {
+  return (ctx, v) => lienzoBase(ctx, F.w, F.h, v.fondo === 'crema' ? CARTEL_CREMA : C.sol);
+}
+function textosOferta(F) {
+  return (ctx, v) => {
+    const rt = 'COMBÍNALOS COMO QUIERAS';
+    const sr = ajustar(ctx, rt, (z) => FT(700, z), F.rot.max, F.rot.size, 14, 0.1);
+    G(ctx, 'rotulo', () => texto(ctx, rt, F.rot.x, F.rot.base, { font: FT(700, sr), color: C.hondo, ls: 0.1 * sr }));
+    const st = img(ASSETS.solete_tinta);
+    if (st) G(ctx, 'solete', () => ctx.drawImage(st, F.sol.cx - F.sol.s / 2, F.sol.cy - F.sol.s / 2, F.sol.s, F.sol.s));
+    G(ctx, 'banda', () => { ctx.fillStyle = C.granate; ctx.fillRect(0, F.bandaY, F.w, F.h - F.bandaY); });
+    const lw = logoIzq(ctx, 'logo_crema', 96, F.cy - F.logoH / 2, F.logoH);
+    const l1 = normTitular(v.l1), l2 = normTitular(v.l2);
+    const s1 = ajustar(ctx, l1, FD, F.tit.w1, F.tit.max, 80, 0), s2 = ajustar(ctx, l2, FD, F.tit.w2, F.tit.max, 80, 0);
+    const s = Math.min(s1, s2), lh = 0.9 * s, m = metricas(ctx, FD(s));
+    G(ctx, 'titular', () => {
+      texto(ctx, l1, F.rot.x, baseCss(F.tit.top, lh, m), { font: FD(s), color: C.granate, maxW: F.tit.w1 });
+      texto(ctx, l2, F.rot.x, baseCss(F.tit.top + lh, lh, m), { font: FD(s), color: C.granate, maxW: F.tit.w2 });
+    });
+    if (v.nota) {
+      const sn = ajustar(ctx, v.nota, FM, F.nota.w, F.nota.max, 30, 0);
+      const mn = metricas(ctx, FM(sn));
+      const w = Math.min(ancho(ctx, v.nota, FM(sn), 0), F.nota.w);
+      G(ctx, 'nota', () => girar(ctx, F.nota.x + w / 2, F.nota.top + mn.h / 2, 19, () => texto(ctx, v.nota, F.nota.x, F.nota.top + mn.fa, { font: FM(sn), color: C.granate, maxW: F.nota.w })));
+    }
+    const b = String(v.banda || '');
+    const maxB = 984 - (96 + lw) - 40;
+    const sb = ajustar(ctx, b, (z) => FT(700, z), Math.min(F.textoW, maxB), 36, 18, 0.08);
+    const mb = metricas(ctx, FT(700, sb));
+    G(ctx, 'texto-banda', () => texto(ctx, b, 984, F.cy - mb.h / 2 + mb.fa, { font: FT(700, sb), color: C.crema, align: 'right', ls: 0.08 * sb, maxW: Math.min(F.textoW, maxB) }));
+  };
+}
+const OFERTAS = {
+  combo: { l1: '3 por', l2: '3,45 €', nota: '...a elegir', banda: 'bebida + snack + dulce' },
+  cafe: { l1: 'por', l2: 'solo 5 €', nota: '...a elegir', banda: 'café + galleta' }
+};
+/* Productos por defecto: el reparto del cartel, llevado a la zona de productos del formato */
+function layoutOferta(oferta, [bx, by, bw, bh]) {
+  const L = CARTEL_LAY;
+  const lay = oferta === 'combo'
+    ? [['lata', ...L.f3[0], 'detras'], ['chocolatina', ...L.f3[2], 'delante'], ['snack', ...L.f3[1], 'delante']]
+    : [['vaso', ...L.f2[0], 'detras'], ['galleta_choco', ...L.f2[1], 'detras']];
+  const y0 = oferta === 'combo' ? 740 : 690, zh = 1290 - y0;
+  const s = Math.min(bw / 1020, bh / zh), ox = bx + (bw - 1020 * s) / 2, oy = by + (bh - zh * s) / 2;
+  return lay.map(([f, x, y, w, h, g, capa]) => caja(f, ox + (x - 30) * s, oy + (y - y0) * s, w * s, h * s, g, capa));
+}
+function defOferta(oferta, F, base) {
+  return Object.assign({ oferta, fondo: 'sol', manual: false }, OFERTAS[oferta], base || {}, { fotos: layoutOferta(oferta, F.caja) });
+}
+const CAMPOS_OFERTA_BASE = [
+  { id: 'oferta', tipo: 'opciones', etiqueta: 'Oferta', opciones: [['combo', 'Combo · 3 por 3,45 €'], ['cafe', 'Café · por solo 5 €']],
+    alCambiar: (v, val, T) => { Object.assign(v, defOferta(val, T.F, { fondo: v.fondo })); v.fotos = v.fotos.map((o) => Object.assign({ id: uid() }, o)); } }
+];
+
 /* ---------- Definición de plantillas y campos ---------- */
 const CAMPOS_CARTEL = [
   { id: 'fondo', tipo: 'opciones', etiqueta: 'Fondo', opciones: [['sol', 'Sol (calle)'], ['crema', 'Crema (local)']] },
@@ -633,6 +738,7 @@ const CAMPOS_CARTEL = [
 ];
 /* Franja libre entre la nota del titular y la banda inferior */
 const cajaCartelZona = (v) => { const by = v.fondo === 'crema' ? 1461 : 1444; return [46, 890, 1148, by - 16 - 890]; };
+const CAMPOS_OFERTA = CAMPOS_OFERTA_BASE.concat(CAMPOS_CARTEL);
 const cajaDe = (T, v) => (typeof T.caja === 'function' ? T.caja(v) : T.caja);
 const PLANT = {
   producto: {
@@ -640,24 +746,26 @@ const PLANT = {
     caja: [120, 520, 840, 700],
     campos: [
       { id: 'antetitulo', tipo: 'texto', etiqueta: 'Antetítulo', max: 30 },
-      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 30, ayuda: 'Se parte en dos líneas si hace falta.' },
-      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
+      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 30, vinculo: true, ayuda: 'Se parte en dos líneas si hace falta.' },
+      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio', vinculo: true },
       { id: 'textoPrecio', tipo: 'texto', etiqueta: 'Texto bajo el precio', max: 18 },
       { id: 'nota', tipo: 'texto', etiqueta: 'Nota a mano', max: 26 }
     ],
-    defecto: () => ({ antetitulo: 'Galletas artesanas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta', nota: '¡recién horneada!', fotos: [caja('galleta_choco', 200, 520, 736, 736, 0)] })
+    catalogo: true,
+    defecto: () => ({ productoId: '', antetitulo: 'Galletas artesanas', nombre: 'Choco chips', precio: '2,80 €', textoPrecio: 'la galleta', nota: '¡recién horneada!', fotos: [caja('galleta_choco', 200, 520, 736, 736, 0)] })
   },
   novedad: {
     nombre: 'Novedad', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoNovedad, textos: textosNovedad,
     caja: [96, 100, 888, 620],
     campos: [
       { id: 'etiqueta', tipo: 'texto', etiqueta: 'Etiqueta', max: 24 },
-      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 16 },
+      { id: 'nombre', tipo: 'texto', etiqueta: 'Nombre', max: 16, vinculo: true },
       { id: 'descripcion', tipo: 'area', etiqueta: 'Descripción', max: 100, ayuda: 'Hasta dos líneas.' },
-      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio' },
+      { id: 'precio', tipo: 'texto', etiqueta: 'Precio', max: 12, norm: 'precio', vinculo: true },
       { id: 'cara', tipo: 'opciones', etiqueta: 'Cara del Solete', opciones: [['sorpresa', 'Sorpresa'], ['feliz', 'Feliz'], ['guino', 'Guiño']] }
     ],
-    defecto: () => ({ etiqueta: 'Nuevo sabor', nombre: 'Lotus', descripcion: 'Galleta especiada con crema Lotus por dentro. Hasta que se acaben.', precio: '2,80 €', cara: 'sorpresa', fotos: [caja('galleta_lotus', 170, 80, 736, 736, 0)] })
+    catalogo: true,
+    defecto: () => ({ productoId: '', etiqueta: 'Nuevo sabor', nombre: 'Lotus', descripcion: 'Galleta especiada con crema Lotus por dentro. Hasta que se acaben.', precio: '2,80 €', cara: 'sorpresa', fotos: [caja('galleta_lotus', 170, 80, 736, 736, 0)] })
   },
   palabra: {
     nombre: 'Palabra repetida', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoPalabra, textos: textosPalabra,
@@ -693,7 +801,16 @@ const PLANT = {
       cajaCartel('vaso', 100, 690, 400, 590, -4), cajaCartel('galleta_choco', 440, 730, 580, 580, 6)] })
   }
 };
-const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'combo', 'cafe'];
+PLANT.ofertapost = {
+  nombre: 'Post de oferta', grupo: 'instagram', w: 1080, h: 1350, m: 1, medida: 'Post 1080 × 1350 px', fondo: fondoOferta(OF.post), textos: textosOferta(OF.post), sombra: true, oferta: true,
+  F: OF.post, caja: OF.post.caja, campos: CAMPOS_OFERTA, defecto: () => defOferta('combo', OF.post)
+};
+PLANT.ofertahist = {
+  nombre: 'Historia de oferta', grupo: 'instagram', w: 1080, h: 1920, m: 1, medida: 'Historia 1080 × 1920 px', fondo: fondoOferta(OF.hist), textos: textosOferta(OF.hist), sombra: true, oferta: true,
+  F: OF.hist, caja: OF.hist.caja, campos: CAMPOS_OFERTA, defecto: () => defOferta('combo', OF.hist)
+};
+PLANT.combo.oferta = true; PLANT.cafe.oferta = true;
+const ORDEN = ['producto', 'novedad', 'palabra', 'encuesta', 'ofertapost', 'ofertahist', 'combo', 'cafe'];
 
 /* Diseños antiguos: fotos fijas (foto, foto1…, giro, tam) a productos libres */
 function migrar(id, c) {
@@ -751,6 +868,7 @@ function cargarLocal() {
 }
 let tGuardar = 0;
 function guardarLocal() {
+  programarPaso();
   clearTimeout(tGuardar);
   tGuardar = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify({ plantilla: estado.plantilla, valores: estado.valores })); } catch (e) { /* nada */ }
@@ -767,9 +885,72 @@ function srcFoto(id) {
   return f ? f.src : '/_blob/' + id;
 }
 function nombreFoto(id) { const f = biblio.find((x) => x.id === id); return f ? f.nombre : 'Producto'; }
-const vals = () => estado.valores[estado.plantilla];
+let catalogo = [];
+/* Si el producto viene del catálogo, nombre y precio se resuelven al dibujar */
+function aplicarCatalogo(v) {
+  if (v && v.productoId) {
+    const pr = catalogo.find((x) => x.id === v.productoId);
+    if (pr) { v.nombre = pr.nombre; if (pr.precio) v.precio = pr.precio; }
+  }
+  return v;
+}
+const vals = () => aplicarCatalogo(estado.valores[estado.plantilla]);
 const lista = () => vals().fotos;
 const selObj = () => lista().find((o) => o.id === selId) || null;
+
+
+/* ---------- Deshacer / rehacer ---------- */
+const hist = { pila: [], rehacer: [], actual: '' };
+let tPaso = 0;
+let arrastrando = false;
+const instantanea = () => JSON.stringify(estado.valores[estado.plantilla]);
+function botonesHist() {
+  const d = $('btn-deshacer'), r = $('btn-rehacer');
+  if (d) d.disabled = !hist.pila.length;
+  if (r) r.disabled = !hist.rehacer.length;
+}
+function reiniciarHistorial() {
+  clearTimeout(tPaso);
+  hist.pila = []; hist.rehacer = []; hist.actual = instantanea();
+  botonesHist();
+}
+/* Guarda un paso si el estado ha cambiado desde el último */
+function confirmar() {
+  clearTimeout(tPaso);
+  if (arrastrando) return;
+  const sn = instantanea();
+  if (sn === hist.actual) return;
+  hist.pila.push(hist.actual);
+  if (hist.pila.length > 60) hist.pila.shift();
+  hist.actual = sn; hist.rehacer = [];
+  botonesHist();
+}
+function programarPaso() {
+  if (arrastrando) return;
+  clearTimeout(tPaso);
+  tPaso = setTimeout(confirmar, 600);
+}
+function restaurar(sn) {
+  estado.valores[estado.plantilla] = JSON.parse(sn);
+  hist.actual = sn;
+  if (selId && !lista().some((o) => o.id === selId)) selId = null;
+  construirFormulario(); pedir(); pintarSobre(); pintarBiblioteca(); guardarLocal();
+  clearTimeout(tPaso);
+  botonesHist();
+}
+function deshacer() {
+  confirmar();
+  if (!hist.pila.length) return;
+  hist.rehacer.push(hist.actual);
+  restaurar(hist.pila.pop());
+}
+function rehacerPaso() {
+  confirmar();
+  if (!hist.rehacer.length) return;
+  hist.pila.push(hist.actual);
+  restaurar(hist.rehacer.pop());
+}
+const manual = () => { vals().manual = true; };
 
 /* ---------- Aviso ---------- */
 let tAviso = 0;
@@ -974,7 +1155,7 @@ function ajustarVista() {
   const vista = $('vista');
   const apilado = window.matchMedia('(max-width: 899px)').matches;
   const aw = vista.clientWidth - 48;
-  const ah = apilado ? Math.min(window.innerHeight * 0.8, 900) : vista.clientHeight - 48 - $('medida').offsetHeight - 12;
+  const ah = apilado ? Math.min(window.innerHeight * 0.8, 900) : vista.clientHeight - 48 - $('medida').offsetHeight - 12 - $('barra-vista').offsetHeight - 10;
   const s = Math.max(0.05, Math.min(aw / T.w, ah / T.h));
   const cw = Math.floor(T.w * s), ch = Math.floor(T.h * s);
   lienzo.style.width = cw + 'px'; lienzo.style.height = ch + 'px';
@@ -1067,7 +1248,8 @@ sobre.addEventListener('pointerdown', (e) => {
   if (z.t === 'vacio') { drag = null; seleccionar(null); return; }
   if (z.o.id !== selId) seleccionar(z.o.id);
   const o = z.o, o0 = Object.assign({}, o);
-  drag = { t: z.t, i: z.i, o, o0, start: [px, py] };
+  drag = { t: z.t, i: z.i, o, o0, start: [px, py], mov: false };
+  arrastrando = true;
   if (z.t === 'giro') {
     const L = info(o0).l;
     const [tx, ty] = rot((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2, o0.giro);
@@ -1113,11 +1295,15 @@ sobre.addEventListener('pointermove', (e) => {
     const [rx, ry] = rot(drag.tl[0], drag.tl[1], g);
     o.x = drag.tc[0] - rx; o.y = drag.tc[1] - ry;
   }
+  drag.mov = true;
   pedir(); pintarSobre(); guardarLocal();
 });
 function finArrastre(e) {
   if (!drag) return;
+  const mov = drag.mov;
   drag = null;
+  arrastrando = false;
+  if (mov) { manual(); guardarLocal(); confirmar(); }
   try { sobre.releasePointerCapture(e.pointerId); } catch (x) { /* nada */ }
   sobre.style.cursor = 'default';
 }
@@ -1140,37 +1326,36 @@ function anadirProducto(fotoId) {
     const [rx, ry] = rot((g.l.x0 + g.l.x1) / 2 * k, (g.l.y0 + g.l.y1) / 2 * k, 0);
     o.x = bx + bw / 2 - rx; o.y = by + bh / 2 - ry;
     guardarLocal(); pedir(); pintarSobre();
+    clearTimeout(tPaso); hist.actual = instantanea();
   };
   if (info(o).im) ajusta(); else Promise.all(Array.from(cargando)).then(ajusta);
-  guardarLocal(); pedir(); seleccionar(o.id);
+  manual(); guardarLocal(); confirmar(); pedir(); seleccionar(o.id);
   return o;
 }
 function duplicarProducto(o) {
   const T = PLANT[estado.plantilla];
   const c = Object.assign({}, o, { id: uid(), x: Math.min(T.w, o.x + 30), y: Math.min(T.h, o.y + 30) });
   lista().push(c);
-  guardarLocal(); pedir(); seleccionar(c.id);
+  manual(); guardarLocal(); confirmar(); pedir(); seleccionar(c.id);
 }
 function quitarProducto(o) {
   const L = lista(), i = L.indexOf(o);
   if (i >= 0) L.splice(i, 1);
   if (selId === o.id) selId = null;
-  guardarLocal(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
+  manual(); guardarLocal(); confirmar(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
 }
 function moverCapa(o, alFrente) {
   const L = lista(), i = L.indexOf(o);
   L.splice(i, 1);
   if (alFrente) L.push(o); else L.unshift(o);
-  guardarLocal(); pedir(); pintarProductos();
+  guardarLocal(); confirmar(); pedir(); pintarProductos();
 }
 const ROTS = [-6, 4, -2, 6, -5, 3, -4, 5];
-/* Reparte todos los productos por filas dentro de la caja de la plantilla */
-async function repartir() {
-  const L = lista();
-  if (!L.length) { aviso('No hay productos que repartir.'); return; }
+/* Reparte una lista de productos por filas dentro de una caja [x, y, ancho, alto] */
+async function repartirLista(L, caja) {
   L.forEach((o) => info(o));
   await Promise.all(Array.from(cargando));
-  const [bx, by, bw, bh0] = cajaDe(PLANT[estado.plantilla], vals());
+  const [bx, by, bw, bh0] = caja;
   const bh = bh0 * 0.96;
   const PASO = 0.92;
   const inf = L.map((o) => { const g = info(o); return { o, asp: ((g.bb.x1 - g.bb.x0) * g.w) / ((g.bb.y1 - g.bb.y0) * g.h) }; });
@@ -1201,11 +1386,27 @@ async function repartir() {
       x += wi[j] + sp;
     });
   });
-  guardarLocal(); pedir(); pintarSobre();
+}
+async function repartir() {
+  const L = lista();
+  if (!L.length) { aviso('No hay productos que repartir.'); return; }
+  await repartirLista(L, cajaDe(PLANT[estado.plantilla], vals()));
+  vals().manual = false;
+  guardarLocal(); confirmar(); pedir(); pintarSobre();
 }
 document.addEventListener('keydown', (e) => {
   const t = e.target;
-  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const tag = t && t.tagName;
+  const esTexto = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|search|email|url|tel|number|password)$/i.test(t.type)) || (t && t.isContentEditable);
+  const esControl = esTexto || tag === 'INPUT' || tag === 'SELECT';
+  const mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase();
+  if (mod && (k === 'z' || k === 'y')) {
+    if (esTexto) return; // ahí manda el deshacer nativo del campo
+    e.preventDefault();
+    if (k === 'y' || e.shiftKey) rehacerPaso(); else deshacer();
+    return;
+  }
+  if (esControl) return;
   const o = selObj();
   if (!o) return;
   const paso = e.shiftKey ? 25 : 5;
@@ -1214,10 +1415,10 @@ document.addEventListener('keydown', (e) => {
     const T = PLANT[estado.plantilla];
     o.x = Math.max(0, Math.min(T.w, o.x + flechas[e.key][0] * paso));
     o.y = Math.max(0, Math.min(T.h, o.y + flechas[e.key][1] * paso));
-    guardarLocal(); pedir(); pintarSobre(); e.preventDefault();
+    manual(); guardarLocal(); pedir(); pintarSobre(); e.preventDefault();
   } else if (e.key === 'Delete' || e.key === 'Backspace') {
     quitarProducto(o); e.preventDefault();
-  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+  } else if (mod && k === 'd') {
     duplicarProducto(o); e.preventDefault();
   } else if (e.key === 'Escape') {
     seleccionar(null);
@@ -1245,7 +1446,7 @@ function pintarProductos() {
     });
     const ck = el('input', { type: 'checkbox', id: 'capa-' + o.id });
     ck.checked = o.capa === 'delante';
-    ck.addEventListener('change', () => { o.capa = ck.checked ? 'delante' : 'detras'; guardarLocal(); pedir(); });
+    ck.addEventListener('change', () => { o.capa = ck.checked ? 'delante' : 'detras'; guardarLocal(); confirmar(); pedir(); });
     a.appendChild(el('label', { className: 'capa', htmlFor: 'capa-' + o.id }, [ck, document.createTextNode('Delante del texto')]));
     li.appendChild(a);
     ul.appendChild(li);
@@ -1273,6 +1474,16 @@ function construirFormulario() {
   const f = $('formulario');
   f.innerHTML = '';
   $('titulo-plantilla').textContent = T.nombre;
+  $('bloque-tres').hidden = !T.oferta;
+  if (T.catalogo && caps.db) {
+    const w = el('div', { className: 'campo' });
+    w.appendChild(el('label', { htmlFor: 'catalogo-sel', texto: 'Del catálogo…' }));
+    const sel = el('select', { id: 'catalogo-sel' });
+    llenarSelectCatalogo(sel, v.productoId);
+    sel.addEventListener('change', () => elegirDelCatalogo(sel.value));
+    w.appendChild(sel);
+    f.appendChild(w);
+  }
   T.campos.forEach((c) => {
     const w = el('div', { className: 'campo' });
     const fid = 'campo-' + c.id;
@@ -1280,11 +1491,14 @@ function construirFormulario() {
       w.appendChild(el('label', { htmlFor: fid, texto: c.etiqueta }));
       const inp = c.tipo === 'area' ? el('textarea', { id: fid, rows: 3, maxLength: c.max }) : el('input', { id: fid, type: 'text', maxLength: c.max });
       inp.value = v[c.id] == null ? '' : v[c.id];
-      inp.addEventListener('input', () => cambio(c.id, inp.value));
+      inp.addEventListener('input', () => {
+        if (c.vinculo && vals().productoId) { vals().productoId = ''; const cs = document.getElementById('catalogo-sel'); if (cs) cs.value = ''; }
+        cambio(c.id, inp.value);
+      });
       inp.addEventListener('change', () => {
         if (c.norm === 'precio') inp.value = normPrecio(inp.value);
         else if (c.norm === 'titular') inp.value = normTitular(inp.value);
-        cambio(c.id, inp.value);
+        cambio(c.id, inp.value); confirmar();
       });
       w.appendChild(inp);
     } else if (c.tipo === 'opciones') {
@@ -1294,7 +1508,11 @@ function construirFormulario() {
       c.opciones.forEach(([val, txt]) => {
         const r = el('input', { type: 'radio', name: 'r-' + c.id, id: fid + '-' + val, value: val });
         r.checked = v[c.id] === val;
-        r.addEventListener('change', () => { if (r.checked) cambio(c.id, val); });
+        r.addEventListener('change', () => {
+          if (!r.checked) return;
+          if (c.alCambiar) { c.alCambiar(vals(), val, T); selId = null; construirFormulario(); guardarLocal(); confirmar(); pedir(); pintarSobre(); return; }
+          cambio(c.id, val); confirmar();
+        });
         seg.appendChild(el('label', { className: 'op' }, [r, el('span', { texto: txt })]));
       });
       fs.appendChild(seg); w.appendChild(fs);
@@ -1322,10 +1540,11 @@ function marcarBarra() {
 function elegirPlantilla(id) {
   estado.plantilla = id;
   estado.disenoActual = null;
-  selId = null; modoAnadir = false; $('msg-anadir').hidden = true;
+  selId = null; modoAnadir = false; $('msg-anadir').hidden = true; $('elegir-catalogo').hidden = true;
   cerrarGuardar();
   marcarBarra();
   construirFormulario();
+  reiniciarHistorial();
   $('medida').textContent = PLANT[id].medida;
   ajustarVista();
   pintarBiblioteca();
@@ -1337,7 +1556,7 @@ function usarFoto(f) {
   const o = selObj();
   if (o && !modoAnadir) {
     o.foto = f.id;
-    guardarLocal(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
+    guardarLocal(); confirmar(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
   } else {
     anadirProducto(f.id);
   }
@@ -1453,7 +1672,7 @@ async function borrarDiseno(d) {
     aviso('Diseño borrado.');
   } catch (e) { aviso(errTexto(e, 'No se ha podido borrar.')); pintarDisenos(); }
 }
-async function subirFotos(files) {
+async function subirFotos(files, alTerminar) {
   for (const file of files) {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { aviso('Usa una imagen PNG, JPG o WebP.'); continue; }
     try {
@@ -1462,7 +1681,7 @@ async function subirFotos(files) {
       const ref = await caps.db.collection('fotos').add({ assetId: r.id, nombre, creado: Date.now() });
       if (!subidas.some((x) => x.assetId === r.id)) subidas = subidas.concat([{ docId: ref.id, assetId: r.id, nombre, creado: Date.now() }]);
       reconstruirBiblio(); pintarBiblioteca();
-      usarFoto({ id: r.id });
+      if (alTerminar) alTerminar(r.id); else usarFoto({ id: r.id });
       aviso('Foto subida.');
     } catch (e) { aviso(errTexto(e, 'No se ha podido subir la foto.')); }
   }
@@ -1478,21 +1697,25 @@ async function borrarFoto() {
   } catch (e) { aviso(errTexto(e, 'No se ha podido borrar la foto.')); }
   pintarBiblioteca();
 }
+async function pngDe(id, v) {
+  const T = PLANT[id];
+  const cv = document.createElement('canvas');
+  cv.width = T.w * T.m; cv.height = T.h * T.m;
+  const ctx = cv.getContext('2d');
+  for (let i = 0; i < 4; i++) {
+    render(ctx, id, v, T.m);
+    if (!faltan) break;
+    await Promise.all(Array.from(cargando));
+  }
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  if (!blob) throw { code: 'bad_request' };
+  return { blob, cv };
+}
 async function descargar() {
   const btn = $('btn-descargar');
   btn.disabled = true;
   try {
-    const T = PLANT[estado.plantilla];
-    const cv = document.createElement('canvas');
-    cv.width = T.w * T.m; cv.height = T.h * T.m;
-    const ctx = cv.getContext('2d');
-    for (let i = 0; i < 4; i++) {
-      render(ctx, estado.plantilla, vals(), T.m);
-      if (!faltan) break;
-      await Promise.all(Array.from(cargando));
-    }
-    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-    if (!blob) throw { code: 'bad_request' };
+    const { blob, cv } = await pngDe(estado.plantilla, vals());
     if (window.__estudioPrueba) window.__estudioPrueba.exportado = cv.toDataURL('image/png');
     await caps.dl.save({ filename: 'el-yopal-' + estado.plantilla + '.png', data: blob });
     aviso('Descargado.');
@@ -1500,6 +1723,162 @@ async function descargar() {
     aviso(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se ha podido descargar la pieza.');
   }
   btn.disabled = false;
+}
+/* Cartel + post + historia de la misma oferta, con los mismos textos y productos */
+async function preparaFormatos() {
+  const src = estado.plantilla, sv = JSON.parse(JSON.stringify(vals()));
+  const oferta = (src === 'combo' || src === 'cafe') ? src : sv.oferta;
+  const res = [];
+  for (const [nom, id] of [['cartel', oferta], ['post', 'ofertapost'], ['historia', 'ofertahist']]) {
+    let v;
+    if (id === src) v = sv;
+    else {
+      v = JSON.parse(JSON.stringify(estado.valores[id]));
+      ['fondo', 'l1', 'l2', 'nota', 'banda'].forEach((k) => { v[k] = sv[k]; });
+      if (id === 'ofertapost' || id === 'ofertahist') v.oferta = oferta;
+      if (!v.manual) {
+        v.fotos = sv.fotos.map((o) => ({ id: uid(), foto: o.foto, x: 0, y: 0, ancho: 300, giro: 0, capa: o.capa || 'detras' }));
+        if (v.fotos.length) await repartirLista(v.fotos, cajaDe(PLANT[id], v));
+      }
+    }
+    res.push({ nom, id, v, oferta });
+  }
+  return res;
+}
+async function descargarTres() {
+  const btn = $('btn-tres');
+  btn.disabled = true;
+  try {
+    const fmt = $('formato-salida').value;
+    const fecha = new Date().toISOString().slice(0, 10);
+    const lote = await preparaFormatos();
+    if (window.__estudioPrueba) window.__estudioPrueba.lote = lote;
+    for (const it of lote) {
+      const nombre = 'yopal-' + it.oferta + '-' + it.nom + '-' + fecha + '.' + fmt;
+      let data;
+      if (fmt === 'svg') data = new Blob([await construirSvg(it.id, it.v)], { type: 'image/svg+xml' });
+      else data = (await pngDe(it.id, it.v)).blob;
+      await caps.dl.save({ filename: nombre, data });
+    }
+    aviso('Descargados los 3 formatos.');
+  } catch (e) {
+    aviso(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se han podido descargar los formatos.');
+  }
+  btn.disabled = false;
+}
+
+/* ---------- Catálogo ---------- */
+const CATEGORIAS = ['galletas', 'cafés', 'bebidas', 'snacks', 'dulces'];
+const EJEMPLOS = [
+  ['Galleta choco chips', 'galletas', 'galleta_choco'], ['Galleta Lotus', 'galletas', 'galleta_lotus'], ['Galleta pistacho', 'galletas', 'galleta_pistacho'],
+  ['Café para llevar', 'cafés', 'vaso'], ['Lata', 'bebidas', 'lata'], ['Snack', 'snacks', 'snack'], ['Chocolatina', 'dulces', 'chocolatina']
+];
+let editandoProd = null;
+let prodPorBorrar = null;
+let subirParaProducto = false;
+function llenarSelectCatalogo(sel, actual) {
+  sel.innerHTML = '';
+  sel.appendChild(el('option', { value: '', texto: catalogo.length ? 'Del catálogo…' : 'El catálogo está vacío' }));
+  catalogo.forEach((p) => sel.appendChild(el('option', { value: p.id, texto: p.nombre + (p.precio ? ' · ' + p.precio : '') })));
+  sel.value = actual && catalogo.some((p) => p.id === actual) ? actual : '';
+}
+/* Rellena titular, precio y foto con el producto del catálogo y deja el campo vinculado */
+function elegirDelCatalogo(id) {
+  const v = vals();
+  const p = catalogo.find((x) => x.id === id);
+  if (!p) { v.productoId = ''; guardarLocal(); confirmar(); return; }
+  v.productoId = p.id;
+  aplicarCatalogo(v);
+  if (p.fotoAssetId) {
+    const L = lista();
+    if (L.length) { L[0].foto = p.fotoAssetId; selId = L[0].id; } else anadirProducto(p.fotoAssetId);
+  }
+  construirFormulario(); guardarLocal(); confirmar(); pedir(); pintarSobre(); pintarProductos(); pintarBiblioteca();
+}
+function llenarSelectFotoProd(actual) {
+  const sel = $('prod-foto');
+  sel.innerHTML = '';
+  sel.appendChild(el('option', { value: '', texto: 'Sin foto' }));
+  biblio.forEach((f) => sel.appendChild(el('option', { value: f.id, texto: f.nombre + (f.marca ? ' (de la marca)' : '') })));
+  sel.value = biblio.some((f) => f.id === actual) ? actual : '';
+}
+function abrirFormProd(p) {
+  editandoProd = { id: p ? p.id : '' };
+  $('form-prod').hidden = false;
+  $('prod-nombre').value = p ? p.nombre : '';
+  $('prod-precio').value = p ? p.precio : '';
+  $('prod-categoria').value = p && CATEGORIAS.includes(p.categoria) ? p.categoria : 'galletas';
+  llenarSelectFotoProd(p ? p.fotoAssetId : '');
+  $('prod-nombre').focus();
+}
+function cerrarFormProd() { editandoProd = null; $('form-prod').hidden = true; }
+async function guardarProd() {
+  const nombre = $('prod-nombre').value.trim();
+  if (!nombre) { aviso('Ponle un nombre al producto.'); $('prod-nombre').focus(); return; }
+  const datos = { nombre, precio: normPrecio($('prod-precio').value), categoria: $('prod-categoria').value, actualizado: Date.now() };
+  if ($('prod-foto').value) datos.fotoAssetId = $('prod-foto').value;
+  try {
+    if (editandoProd && editandoProd.id) await caps.db.doc('productos/' + editandoProd.id).set(datos);
+    else await caps.db.collection('productos').add(datos);
+    cerrarFormProd();
+    aviso('Producto guardado.');
+  } catch (e) { aviso(errTexto(e, 'No se ha podido guardar el producto.')); }
+}
+async function borrarProd(p) {
+  prodPorBorrar = null;
+  try { await caps.db.doc('productos/' + p.id).delete(); aviso('Producto borrado.'); } catch (e) { aviso(errTexto(e, 'No se ha podido borrar.')); pintarCatalogo(); }
+}
+async function ejemplosCatalogo() {
+  try {
+    for (const [nombre, categoria, fotoAssetId] of EJEMPLOS) await caps.db.collection('productos').add({ nombre, precio: '', categoria, fotoAssetId, actualizado: Date.now() });
+    aviso('Productos de ejemplo añadidos. Rellena los precios.');
+  } catch (e) { aviso(errTexto(e, 'No se han podido añadir los ejemplos.')); }
+}
+function pintarCatalogo() {
+  const ul = $('lista-catalogo');
+  ul.innerHTML = '';
+  $('sin-catalogo').hidden = catalogo.length > 0;
+  $('btn-ejemplos').hidden = catalogo.length > 0;
+  catalogo.forEach((p) => {
+    const li = el('li', { className: 'diseno' });
+    const src = srcFoto(p.fotoAssetId);
+    li.appendChild(el('div', { className: 'cat' }, [
+      el('img', { alt: '', src: src || '' }),
+      el('div', { className: 't' }, [document.createTextNode(p.nombre), el('small', { texto: (p.precio || 'sin precio') + ' · ' + (p.categoria || '') })])
+    ]));
+    const a = el('div', { className: 'acciones' });
+    if (prodPorBorrar === p.id) {
+      a.appendChild(el('span', { className: 'tipo', texto: '¿Borrar?' }));
+      const si = el('button', { type: 'button', className: 'btn-texto', texto: 'Sí, borrar' });
+      const no = el('button', { type: 'button', className: 'btn-texto', texto: 'No' });
+      si.addEventListener('click', () => borrarProd(p));
+      no.addEventListener('click', () => { prodPorBorrar = null; pintarCatalogo(); });
+      a.appendChild(si); a.appendChild(no);
+    } else {
+      [['Editar', () => abrirFormProd(p)], ['Borrar', () => { prodPorBorrar = p.id; pintarCatalogo(); }]].forEach(([t, fn]) => {
+        const b = el('button', { type: 'button', className: 'btn-texto', texto: t });
+        b.setAttribute('aria-label', t + ' ' + p.nombre);
+        b.addEventListener('click', fn);
+        a.appendChild(b);
+      });
+    }
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+  // elegir del catálogo al añadir producto
+  const ue = $('lista-elegir-catalogo');
+  ue.innerHTML = '';
+  catalogo.forEach((p) => {
+    const li = el('li');
+    const b = el('button', { type: 'button', className: 'btn btn-peq cat-elegir' }, [el('span', { className: 'cat' }, [el('img', { alt: '', src: srcFoto(p.fotoAssetId) || '' }), el('span', { className: 't', texto: p.nombre })])]);
+    b.style.width = '100%'; b.style.textAlign = 'left';
+    b.addEventListener('click', () => {
+      if (!p.fotoAssetId) { aviso('Ese producto no tiene foto.'); return; }
+      anadirProducto(p.fotoAssetId);
+      $('elegir-catalogo').hidden = true;
+    });
+    li.appendChild(b); ue.appendChild(li);
+  });
 }
 
 /* ---------- Arranque ---------- */
@@ -1523,6 +1902,7 @@ async function iniciar() {
   construirBarra();
   marcarBarra();
   construirFormulario();
+  reiniciarHistorial();
   $('medida').textContent = PLANT[estado.plantilla].medida;
   pintarBiblioteca();
   ajustarVista();
@@ -1537,25 +1917,41 @@ async function iniciar() {
   $('btn-restablecer').addEventListener('click', () => {
     estado.valores[estado.plantilla] = porDefecto(estado.plantilla);
     estado.disenoActual = null; selId = null;
-    construirFormulario(); pintarBiblioteca(); guardarLocal(); pedir(); pintarSobre();
+    construirFormulario(); pintarBiblioteca(); guardarLocal(); confirmar(); pedir(); pintarSobre();
     aviso('Plantilla restablecida.');
   });
   $('btn-anadir').addEventListener('click', () => {
     modoAnadir = true;
     $('msg-anadir').hidden = false;
+    $('elegir-catalogo').hidden = !(caps.db && catalogo.length);
     const sec = $('sec-fotos');
     sec.scrollIntoView({ block: 'nearest' });
     const b = document.querySelector('#fotos-marca button.elegir');
     if (b) b.focus();
   });
   $('btn-repartir').addEventListener('click', repartir);
+  $('btn-deshacer').addEventListener('click', deshacer);
+  $('btn-rehacer').addEventListener('click', rehacerPaso);
+  $('btn-tres').addEventListener('click', descargarTres);
+  $('btn-nuevo-prod').addEventListener('click', () => abrirFormProd(null));
+  $('btn-ejemplos').addEventListener('click', ejemplosCatalogo);
+  $('prod-guardar').addEventListener('click', guardarProd);
+  $('prod-cancelar').addEventListener('click', cerrarFormProd);
+  $('btn-prod-subir').addEventListener('click', () => { subirParaProducto = true; $('archivo-foto').click(); });
+  ['prod-nombre', 'prod-precio'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guardarProd(); } if (e.key === 'Escape') cerrarFormProd(); }));
+  $('prod-precio').addEventListener('change', () => { $('prod-precio').value = normPrecio($('prod-precio').value); });
   $('btn-descargar').addEventListener('click', descargar);
   $('btn-descargar-svg').addEventListener('click', descargarSvg);
   $('btn-subir').addEventListener('click', () => $('archivo-foto').click());
-  $('archivo-foto').addEventListener('change', (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (fl.length) subirFotos(fl); });
+  $('archivo-foto').addEventListener('change', (e) => {
+    const fl = Array.from(e.target.files || []); e.target.value = '';
+    const cb = subirParaProducto ? (id) => { llenarSelectFotoProd(id); } : null;
+    subirParaProducto = false;
+    if (fl.length) subirFotos(fl, cb);
+  });
   $('foto-borrar-si').addEventListener('click', borrarFoto);
   $('foto-borrar-no').addEventListener('click', () => { fotoPorBorrar = null; pintarBiblioteca(); });
-  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY, construirSvg };
+  if (location.hash === '#prueba') window.__estudioPrueba = { estado, info, esquinas, tiradorGiro, escala, getSel: () => selId, lista, repartir, bandaY, construirSvg, hist, deshacer, rehacerPaso, confirmar, catalogo: () => catalogo, preparaFormatos, elegirPlantilla };
 
   await cargarFuentes();
   listo = true;
@@ -1568,16 +1964,25 @@ async function iniciar() {
   const sinDb = !caps.db, sinAssets = !caps.assets || !caps.db, sinDl = !caps.dl;
   $('btn-guardar').hidden = sinDb;
   $('sec-disenos').hidden = sinDb;
+  $('sec-catalogo').hidden = sinDb;
   $('subir-caja').hidden = sinAssets;
   $('fila-descarga').hidden = sinDl;
   $('nota-illustrator').hidden = sinDl;
   $('nota-local').hidden = !(sinDb || sinAssets || sinDl);
   pintarBiblioteca();
+  if (caps.db) construirFormulario();
   if (caps.db) {
     caps.db.collection('fotos').onSnapshot((snap) => {
       subidas = snap.docs.map((d) => Object.assign({ docId: d.id }, d.data())).filter((x) => x.assetId).sort((a, b) => (a.creado || 0) - (b.creado || 0));
-      reconstruirBiblio(); pintarBiblioteca(); pintarProductos(); pedir();
+      reconstruirBiblio(); pintarBiblioteca(); pintarProductos(); pintarCatalogo(); if (editandoProd) llenarSelectFotoProd($('prod-foto').value); pedir();
     }, () => { /* sin biblioteca compartida: solo las fotos de la marca */ });
+    caps.db.collection('productos').onSnapshot((snap) => {
+      catalogo = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+      pintarCatalogo();
+      const ac = document.activeElement;
+      if (!ac || !$('formulario').contains(ac)) construirFormulario();
+      pedir();
+    }, () => { /* sin catálogo */ });
     caps.db.collection('disenos').onSnapshot((snap) => {
       disenos = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0));
       pintarDisenos();
