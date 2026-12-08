@@ -1,0 +1,51 @@
+{
+  "name": "yopal-estudio",
+  "productName": "Estudio El Yopal",
+  "version": "1.0.0",
+  "description": "Estudio El Yopal: configurador de piezas de marca para escritorio.",
+  "author": "El Yopal",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "iconos": "electron scripts/iconos.js",
+    "start": "electron .",
+    "dist": "npm run sync && node scripts/construir.js",
+    "dist:dir": "npm run sync && node scripts/construir.js --dir"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16"
+  },
+  "devDependencies": {
+    "@fontsource/caveat-brush": "5.2.5",
+    "@fontsource/figtree": "5.2.10",
+    "@fontsource/sansita": "5.2.5",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "jspdf": "2.5.1"
+  },
+  "build": {
+    "appId": "es.elyopal.estudio",
+    "productName": "Estudio El Yopal",
+    "copyright": "El Yopal",
+    "publish": null,
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png", "package.json"],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Estudio El Yopal",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "yopal-estudio-setup-${version}.exe"
+    },
+    "portable": { "artifactName": "yopal-estudio-portable-${version}.exe" }
+  }
+}
