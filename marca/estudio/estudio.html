@@ -119,6 +119,7 @@
   .btn-ic { width: 42px; height: 38px; padding: 0; font-size: 20px; line-height: 1; }
   #bloque-tres select { font: inherit; font-size: 16px; border: 2px solid var(--borde-campo); border-radius: 10px; background: #FFFFFF; padding: 0 8px; }
   .cat { display: flex; align-items: center; gap: 8px; }
+  .cat .hueco { width: 36px; height: 36px; background: var(--crema); border-radius: 6px; flex: none; }
   .cat img { width: 36px; height: 36px; object-fit: contain; background: var(--crema); border-radius: 6px; padding: 2px; flex: none; }
   .cat .t { min-width: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
   .cat .t small { display: block; font-weight: 500; color: var(--suave); }
@@ -2784,7 +2785,7 @@ function pintarCatalogo() {
     const li = el('li', { className: 'diseno' });
     const src = srcFoto(p.fotoAssetId);
     li.appendChild(el('div', { className: 'cat' }, [
-      el('img', { alt: '', src: src || '' }),
+      src ? el('img', { alt: '', src }) : el('div', { className: 'hueco', 'aria-hidden': 'true' }),
       el('div', { className: 't' }, [document.createTextNode(p.nombre), el('small', { texto: (p.precio || 'sin precio') + ' · ' + (p.categoria || '') })])
     ]));
     const a = el('div', { className: 'acciones' });
