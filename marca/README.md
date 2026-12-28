@@ -63,6 +63,7 @@ No hay un juego de iconos de línea: los iconos genéricos de trazo fino y punta
 - El kiosco: fachada con el toldo, el mostrador de madera iluminado y el rincón de revistas (grupo **Fotos**).
 - El texto nunca va encima de la foto: va en un bloque de color al lado o debajo.
 - Las fotos de producto para carteles y posts son productos reales recortados sobre fondo transparente (grupo **Productos**), no dibujos. Los dibujos quedan para iconos, patrón y pegatinas.
+- Toda pieza con imágenes de producto lleva este aviso, legible: «Imágenes ilustrativas. No son fotos reales del producto.»
 
 ## Redes sociales
 

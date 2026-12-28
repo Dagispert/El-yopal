@@ -1,6 +1,6 @@
 # Carteles de la entrada · 50 × 150 cm · diseño Toldo
 
-Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v2.pdf`.
+Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v3.pdf`.
 
 - Página 1: izquierdo (café, con galleta choco). Página 2: derecho (galletas Lotus y pistacho).
 - Tamaño final (corte): 500 × 1500 mm.
@@ -11,6 +11,7 @@ Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v2.pdf`.
 - El logotipo del vaso es el original vectorial, colocado sobre la foto.
 - Fotos: las originales dan entre 55 y 74 ppp a tamaño real (pistacho: 68). Se han remuestreado (vaso ×4, galletas ×3) a 204-223 ppp para evitar escalones en los bordes. No añade detalle: de muy cerca se ven algo suaves.
 - Contorno del vaso suavizado. Quitadas las migas sueltas, unas motas y el halo oscuro de la foto del pistacho.
+- Al pie, franja granate de 4 cm con el aviso «Imágenes ilustrativas. No son fotos reales del producto.»
 - Material para exterior: panel de aluminio (dibond) de 3 mm, vinilo impreso y laminado UV mate.
 
 `izquierdo.png` y `derecho.png` son solo para verlos antes.

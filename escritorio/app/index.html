@@ -1562,6 +1562,8 @@ function cambiarTamanoEnt(v, a, h) {
   [a, h] = limEnt(a, h);
   v.ancho = Math.round(a * 10) / 10; v.alto = Math.round(h * 10) / 10;
   const N = geoEnt(v);
+  /* el aviso va puesto de serie en 50 × 150; si no se ha cambiado a mano, sigue a la medida */
+  if (v.avisoOn === A.u >= 0.5) v.avisoOn = N.u >= 0.5;
   Object.keys(listas).forEach((c) => {
     const L = listas[c] || [], [estilo, lado] = c.split(':');
     if (intactas.includes(c)) L.splice(0, L.length, ...fotosEnt(Object.assign({}, v, { estilo }), lado));
@@ -1644,6 +1646,18 @@ function textosToldo(ctx, v, g, col) {
   const cx = der ? g.L3(262, 250, 355) : g.L3(280, 232, 390), cy = der ? g.L3(1320, 1400, 1325) : g.L3(1345, 1430, 1325);
   G(ctx, 'nota', () => girar(ctx, cx, cy, -8, () => L.forEach((l, i) => texto(ctx, l, cx, cy + (i - (L.length - 1) / 2) * sn * 0.92 + sn * 0.3, { font: FM(sn), color: col.tinta, align: 'center' }))));
 }
+/* Franja de aviso al pie: 4 cm de alto, letra de 1,45 cm y 3 cm de margen a los lados, en cualquier medida */
+function avisoToldo(ctx, v, g) {
+  const t = String(v.aviso || '').trim();
+  if (!v.avisoOn || !t) return;
+  const cm = g.W / g.a, sg = sangrado, alto = 4 * cm;
+  const s = Math.min(1.45 * cm, 100 * (g.W - 6 * cm) / ancho(ctx, t, FT(600, 100), 0));
+  G(ctx, 'aviso', () => {
+    ctx.fillStyle = C.granate; ctx.fillRect(-2 * sg, g.H - alto, g.W + 4 * sg, alto + 2 * sg); /* rebasa el sangrado: el recorte de la hoja deja el borde limpio */
+    /* línea base a 1,6 cm del corte: el descendente queda a más de 1,3 cm */
+    texto(ctx, t, g.W / 2, g.H - 1.6 * cm, { font: FT(600, s), color: C.crema, align: 'center' });
+  });
+}
 /* Extremos visibles de un producto sin girar: [izquierda, derecha, base] */
 function pisoEnt(o) {
   const g = info(o), vis = VIS[o.foto];
@@ -1677,6 +1691,7 @@ function textosEnt(ctx, v) {
     ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.k, g.k);
     textosToldo(ctx, v, g, col);
     ctx.restore();
+    avisoToldo(ctx, v, g);
     return;
   }
   ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.k, g.k);
@@ -1983,10 +1998,12 @@ PLANT.entrada = {
     { id: 'tolNotaIzq', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'izq' },
     { id: 'tolDer1', tipo: 'texto', etiqueta: 'Pregunta, línea 1', max: 10, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' },
     { id: 'tolDer2', tipo: 'texto', etiqueta: 'Pregunta, línea 2', max: 12, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' },
-    { id: 'tolNotaDer', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' }
+    { id: 'tolNotaDer', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' },
+    { id: 'avisoOn', tipo: 'casilla', etiqueta: 'Añadir aviso al pie', cond: (v) => v.estilo === 'toldo' },
+    { id: 'aviso', tipo: 'texto', etiqueta: 'Aviso', max: 80, cond: (v) => v.estilo === 'toldo' && v.avisoOn }
   ],
   defecto: () => {
-    const v = { lado: 'izq', estilo: 'toldo', ancho: 50, alto: 150, izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', tolIzq1: '¿Un', tolIzq2: 'café?', tolNotaIzq: 'recién hecho', tolDer1: '¿Una', tolDer2: 'galleta?', tolNotaDer: '¡artesana!', guardado: {}, manual: false };
+    const v = { lado: 'izq', estilo: 'toldo', ancho: 50, alto: 150, avisoOn: true, aviso: 'Imágenes ilustrativas. No son fotos reales del producto.', izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', tolIzq1: '¿Un', tolIzq2: 'café?', tolNotaIzq: 'recién hecho', tolDer1: '¿Una', tolDer2: 'galleta?', tolNotaDer: '¡artesana!', guardado: {}, manual: false };
     v.fotos = fotosEnt(v, 'izq');
     return v;
   }
@@ -3495,7 +3512,7 @@ async function cargarFuentes() {
   try {
     await Promise.all([
       document.fonts.load('900 100px Sansita', muestra), document.fonts.load('700 40px Figtree', muestra),
-      document.fonts.load('800 40px Figtree', muestra), document.fonts.load('500 40px Figtree', muestra),
+      document.fonts.load('800 40px Figtree', muestra), document.fonts.load('500 40px Figtree', muestra), document.fonts.load('600 40px Figtree', muestra),
       document.fonts.load('40px "Caveat Brush"', muestra)
     ]);
   } catch (e) { /* se dibuja con las fuentes de reserva */ }
