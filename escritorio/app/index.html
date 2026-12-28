@@ -1526,7 +1526,7 @@ const ENT_PROD = {
     der: {
       corto: [{ foto: 'galleta_limpia', alto: 1045, cx: 880, cy: 1655 }],
       largo: [{ foto: 'galleta_lotus', alto: 900, cx: 800, cy: 1680, giro: -8 }, { foto: 'galleta_limpia', alto: 1400, cx: 790, cy: 2430 }],
-      estrecho: [{ cx: 770, cy: 1990, alto: 1200 }, { cx: 840, cy: 3000, alto: 1600 }]
+      estrecho: [{ cx: 770, cy: 1990, alto: 1200 }, { foto: 'pistacho_limpio', cx: 840, cy: 3000, alto: 1600 }]
     }
   }
 };
@@ -1535,11 +1535,13 @@ function fotosEnt(v, lado) {
   return conIds((largo ? S.largo : S.corto).map((P) => {
     /* con la misma cantidad de productos se interpola entre las dos medidas */
     const val = (c) => { const i = (largo ? S.largo : S.corto).indexOf(P), A = S.corto[i], B = S.largo[i]; const x = S.corto.length === S.largo.length && A[c] !== undefined ? g.L(A[c], B[c]) : P[c]; return g.u > 0 && S.estrecho && S.estrecho[i][c] !== undefined ? x + (S.estrecho[i][c] - x) * g.u : x; };
-    const vis = VIS[P.foto], asp = ASP[P.foto], alto = P.cy === undefined ? Math.min(val('alto'), g.suelo - 695) : val('alto'), giro = P.giro || 0;
+    /* en 1:3 cada galleta de la pareja es distinta */
+    const i1 = (largo ? S.largo : S.corto).indexOf(P), foto = g.u >= 0.5 && S.estrecho && S.estrecho[i1].foto || P.foto;
+    const vis = VIS[foto], asp = ASP[foto], alto = P.cy === undefined ? Math.min(val('alto'), g.suelo - 695) : val('alto'), giro = P.giro || 0;
     const an = alto * asp / (vis[3] - vis[1]), alt = an / asp;
     const [dx, dy] = rot(((vis[0] + vis[2]) / 2 - 0.5) * an, ((vis[1] + vis[3]) / 2 - 0.5) * alt, giro);
     const x = val('cx') - dx, y = P.cy !== undefined ? val('cy') - dy : g.suelo - (vis[3] - 0.5) * alt;
-    return { foto: P.foto, x: g.ox + x * g.k, y: g.oy + y * g.k, ancho: an * g.k, giro, capa: 'detras' };
+    return { foto, x: g.ox + x * g.k, y: g.oy + y * g.k, ancho: an * g.k, giro, capa: 'detras' };
   }));
 }
 /* Cambiar de lado o de estilo conserva los productos de cada cartel */
