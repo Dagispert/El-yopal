@@ -14,6 +14,7 @@ Tu kiosco bajo el toldo granate.
 Café recién hecho, galletas artesanas, snacks, bebidas y revistas.
 Y dos combos: 3 por 3,45 € (bebida + snack + dulce) y café + galleta por solo 5 €.
 Desliza y ven a saludar ☕
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #GalletasArtesanas
@@ -37,6 +38,7 @@ Desliza y ven a saludar ☕
 Gracias por pararte con nosotros.
 ¡Feliz año!
 ¿Con qué quieres empezar el tuyo?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #FelizAño
@@ -56,6 +58,7 @@ Mira esos trozos de chocolate 🍪
 Galleta choco chips, 2,80 €.
 Con un café al lado, mejor todavía.
 ¿Te la llevas?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #ChocoChips
@@ -75,6 +78,7 @@ Pregunta seria 🍪
 ¿Equipo choco o equipo Lotus?
 Solo puedes elegir uno.
 Vota en los comentarios.
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #GalletasArtesanas
@@ -94,6 +98,7 @@ Tres cosas, un precio ☀️
 Bebida + snack + dulce por 3,45 €.
 Combínalos como quieras.
 ¿Cuál es tu trío?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #Combo
@@ -112,6 +117,7 @@ Combínalos como quieras.
 Si eres de Lotus, para aquí 🍪
 Galleta artesana con crema y trocitos de Lotus.
 ¿A quién se la vas a enseñar?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #Lotus
@@ -130,6 +136,7 @@ Galleta artesana con crema y trocitos de Lotus.
 Verde por dentro, y por fuera también 🍪
 Galleta artesana de pistacho.
 ¿La has probado ya?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #Pistacho
@@ -148,6 +155,7 @@ Galleta artesana de pistacho.
 Café, café y más café ☕
 Para llevar, claro.
 ¿Cuántos llevas hoy?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #CafeParaLlevar
@@ -166,6 +174,7 @@ Para llevar, claro.
 Café y galleta por solo 5 € ☕🍪
 La pareja que no falla.
 ¿Con quién la compartes?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #CafeYGalleta
@@ -184,6 +193,7 @@ La pareja que no falla.
 Pídelo y sigue tu camino ☕
 Café recién hecho, para llevar.
 ¿Adónde te lo llevas?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #CafeParaLlevar
@@ -202,6 +212,7 @@ Café recién hecho, para llevar.
 Semana gris. Plan fácil ☕🍪
 Un café y una galleta Lotus.
 ¿A quién le hace falta? Etiquétalo.
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #Lotus
@@ -258,6 +269,7 @@ Busca el toldo granate.
 Galletas. Eso es todo 🍪
 Artesanas: choco chips, Lotus y pistacho.
 ¿Por cuál empiezas?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #GalletasArtesanas
@@ -276,6 +288,7 @@ Artesanas: choco chips, Lotus y pistacho.
 Aquí no hay respuesta mala ☕
 ¿Café solo o con leche?
 Cuéntanoslo en comentarios.
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #Cafe
@@ -295,6 +308,7 @@ Cuéntanoslo en comentarios.
 Café + galleta.
 Pásate bajo el toldo granate.
 ¿Te guardas cinco minutos?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #CafeYGalleta
@@ -313,6 +327,7 @@ Pásate bajo el toldo granate.
 Acércate más 🍪
 Choco chips, 2,80 € la galleta.
 ¿Un bocado o la guardas para luego?
+Imágenes ilustrativas.
 ```
 
 **Hashtags:** #ElYopal #Kiosco #[barrio] #[ciudad] #ChocoChips

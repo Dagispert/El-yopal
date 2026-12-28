@@ -19,7 +19,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node-tool
       };
       const els = [...document.querySelectorAll('.txt,.logo,.sol,.ph,.marco')].map(e => ({ e, r: caja(e), k: e.className, s: (e.textContent || e.dataset.n || '').slice(0, 22) || e.getAttribute('src')?.split('/').pop() }));
       const margen = H > 1350 ? 250 : 96;
-      for (const a of els) if (/txt|logo|sol/.test(a.k) && (a.r.left < 90 || a.r.right > 990 || a.r.top < margen - 14 || a.r.bottom > H - (H > 1350 ? 250 : 70)))
+      for (const a of els) if (/txt|logo|sol/.test(a.k) && !/aviso/.test(a.k) && (a.r.left < 90 || a.r.right > 990 || a.r.top < margen - 14 || a.r.bottom > H - (H > 1350 ? 250 : 70)))
         out.push(`margen ${a.s} [${[a.r.left, a.r.top, a.r.right, a.r.bottom].map(Math.round)}]`);
       for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
         const a = els[i], c = els[j];

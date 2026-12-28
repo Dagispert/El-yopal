@@ -79,7 +79,7 @@ def pincel(n, color):
     """Trazo continuo de la presentación: un solo recorrido de 5 láminas, cortado por lámina."""
     pts = []
     for x in range((n - 1) * 1080 - 40, n * 1080 + 41, 10):
-        y = 1286 + 17 * math.sin(2 * math.pi * x / 1080 * 1.5) + 6 * math.sin(2 * math.pi * x / 1080 * .5)
+        y = 1236 + 17 * math.sin(2 * math.pi * x / 1080 * 1.5) + 6 * math.sin(2 * math.pi * x / 1080 * .5)
         pts.append(f'{x - (n - 1) * 1080},{y:.1f}')
     x0 = 'M' + ' L'.join(pts)
     if n == 1:   # arranca dentro de la primera lámina
@@ -92,6 +92,16 @@ PIEZAS = {}
 def pieza(nombre, fondo, *partes, alto_px=1350):
     PIEZAS[nombre] = (alto_px, C[fondo], ''.join(partes))
 
+def aviso(color, varias=False, y=1276, centro=False):
+    """Aviso legal de imagen: siempre al margen izquierdo, al pie y por debajo del resto."""
+    s = ('Imágenes ilustrativas. No son fotos reales del producto.' if varias
+         else 'Imagen ilustrativa. No es una foto real del producto.')
+    return f'<div class="t txt aviso" style="{pos(0, y, 1080) if centro else pos(96, y)}{'text-align:center;' if centro else ''}font-size:24px;font-weight:500;line-height:1.2;color:{C[color]}">{s}</div>'
+
+def franja(color):
+    """Franja fina para que el aviso no caiga sobre la foto."""
+    return caja(0, 1258, 1080, 92, color)
+
 # ───────────── A) Presentación (carrusel) ─────────────
 pieza('2026-12-29-presentacion-1', 'granate',
     txt('r', 'Kiosco de barrio', 34, 'sol', 96, 120),
@@ -101,26 +111,28 @@ pieza('2026-12-29-presentacion-1', 'granate',
     pincel(1, 'sol'))
 
 pieza('2026-12-29-presentacion-2', 'crema',
-    foto(A + 'Fotos/kiosco-fachada.jpg', 48, 48, 984, 830, 1300, -190, -88),
-    txt('r', 'Bajo el toldo granate', 34, 'granate', 96, 928),
-    txt('d', 'Tu parada<br>de cada día', 128, 'granate', 96, 988),
+    foto(A + 'Fotos/kiosco-fachada.jpg', 48, 48, 984, 790, 1300, -190, -108),
+    txt('r', 'Bajo el toldo granate', 34, 'granate', 96, 878),
+    txt('d', 'Tu parada<br>de cada día', 124, 'granate', 96, 938),
     pincel(2, 'granate'))
 
 pieza('2026-12-29-presentacion-3', 'sol',
     txt('d', 'Galletas<br>artesanas', 180, 'granate', 96, 100),
-    prod('pistacho', 582, 492, 430, 8, 12),
-    prod('lotus', 56, 522, 410, -10, 12),
-    prod('choco', 248, 596, 576, 0, 14),
-    txt('r', 'Choco chips · Lotus · Pistacho', 30, 'hondo', 96, 1196),
-    pincel(3, 'granate'))
+    prod('pistacho', 582, 466, 420, 8, 12),
+    prod('lotus', 56, 494, 400, -10, 12),
+    prod('choco', 252, 556, 562, 0, 14),
+    txt('r', 'Choco chips · Lotus · Pistacho', 30, 'hondo', 96, 1150),
+    pincel(3, 'granate'),
+    aviso('hondo', True))
 
 pieza('2026-12-29-presentacion-4', 'azul',
     txt('d', 'Café para<br>llevar', 182, 'hondo', 96, 128),
     caja(0, 1110, 1080, 240, 'crema'),
     suelo(311, 458, 1128, op=.3, h=42),
     pie_en('vaso', 320, 1134, 440),
-    txt('r', 'Recién hecho', 34, 'granate', 96, 1166),
-    pincel(4, 'granate'))
+    txt('r', 'Recién hecho', 34, 'granate', 96, 1156),
+    pincel(4, 'granate'),
+    aviso('granate'))
 
 def circulo_mas(x, y, color):
     return txt('d', '+', 70, color, x, y)
@@ -138,8 +150,9 @@ pieza('2026-12-29-presentacion-5', 'granate',
     txt('d', '5 €', 122, 'granate', 140, 990),
     suelo(556, 176, 1100, op=.2, h=22), suelo(738, 210, 1100, op=.2, h=22),
     pie_en('vaso', 565, 1102, 158), pie_en('choco', 726, 1104, 228),
-    txt('t', 'Te esperamos bajo el toldo granate.', 40, 'crema', 96, 1168),
-    pincel(5, 'sol'))
+    txt('t', 'Te esperamos bajo el toldo granate.', 40, 'crema', 96, 1150),
+    pincel(5, 'sol'),
+    aviso('crema', True))
 
 # ───────────── B) Fin de año ─────────────
 def rayos(cx, cy, r0, color, angulos, largo=(96, 56), grosor=20):
@@ -157,7 +170,8 @@ pieza('2026-12-31-fin-de-ano', 'azul',
     suelo(196, 336, 972, h=38), suelo(540, 364, 972, h=38),
     pie_en('vaso', 210, 976, 310), pie_en('choco', 505, 982, 420),
     txt('d', 'Primera galleta<br>de 2027.', 92, 'granate', 96, 1062),
-    logo('granate', y=1150, w=200, r=96))
+    logo('granate', y=1150, w=200, r=96),
+    aviso('hondo', True))
 
 pieza('2026-12-31-fin-de-ano-historia', 'azul',
     logo('tinta', 395, 250, 290),
@@ -166,8 +180,9 @@ pieza('2026-12-31-fin-de-ano-historia', 'azul',
     svg(rayos(540, 1222, 392, 'sol', [180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5, 360], (90, 50)), h=1920),
     suelo(178, 354, 1290, h=42), suelo(540, 390, 1290, h=42),
     pie_en('vaso', 190, 1294, 330), pie_en('choco', 505, 1302, 440),
-    txt('d', 'Primera galleta<br>de 2027.', 106, 'granate', 0, 1360, w=1080, extra='text-align:center;'),
-    txt('m', '¡feliz año!', 78, 'granate', 0, 1580, w=1080, extra='text-align:center;transform:rotate(-4deg);'),
+    txt('d', 'Primera galleta<br>de 2027.', 106, 'granate', 0, 1322, w=1080, extra='text-align:center;'),
+    txt('m', '¡feliz año!', 66, 'granate', 0, 1547, w=1080, extra='text-align:center;transform:rotate(-4deg);'),
+    aviso('granate', True, 1636, centro=True),
     alto_px=1920)
 
 # ───────────── C) Enero ─────────────
@@ -177,7 +192,8 @@ pieza('2027-01-05-choco-chips', 'crema',
     pegatina('2,80 €', 752, 680, 250, 'la galleta', 8),
     txt('d', 'Choco<br>chips', 180, 'granate', 96, 894),
     txt('m', '¡recién horneada!', 56, 'granate', y=1064, r=96, extra='transform:rotate(-6deg);'),
-    logo('granate', y=1150, w=200, r=96))
+    logo('granate', y=1150, w=200, r=96),
+    aviso('granate'))
 
 pieza('2027-01-07-choco-o-lotus', 'granate',
     txt('r', 'Pregunta seria', 36, 'sol', 96, 110),
@@ -187,8 +203,9 @@ pieza('2027-01-07-choco-o-lotus', 'granate',
     f'<div class="d txt" style="{pos(470, 710, 140, 140)}border-radius:50%;background:{C["sol"]};border:7px solid #fff;box-shadow:4px 6px 0 {C["hondo"]};color:{C["hondo"]};font-size:92px;display:flex;align-items:center;justify-content:center"><span style="margin-top:-14px">o</span></div>',
     tag('Choco', 140, 1078, 'crema', 'hondo', 40, -4),
     tag('Lotus', 700, 1066, 'sol', 'hondo', 40, 4),
-    txt('t', 'Vota en los comentarios.', 38, 'crema', 96, 1210),
-    logo('crema', y=1164, w=174, r=96))
+    txt('t', 'Vota en los comentarios.', 38, 'crema', 96, 1196),
+    logo('crema', y=1164, w=174, r=96),
+    aviso('crema', True))
 
 pieza('2027-01-08-oferta-3', 'sol',
     txt('r', 'Combínalos como quieras', 38, 'hondo', 96, 118),
@@ -199,19 +216,22 @@ pieza('2027-01-08-oferta-3', 'sol',
     pie_en('lata', 136, 1100, 172, -0), pie_en('bolsa', 350, 1100, 275), pie_en('chocolatina', 640, 1100, 344),
     txt('m', '…a elegir', 70, 'granate', y=690, r=110, extra='transform:rotate(-12deg);'),
     txt('t', 'bebida + snack + dulce', 42, 'crema', 96, 1172, extra='letter-spacing:.02em;'),
-    logo('crema', y=1148, w=200, r=96))
+    logo('crema', y=1148, w=200, r=96),
+    aviso('crema', True))
 
 pieza('2027-01-10-lotus', 'azul',
     txt('r', 'Galleta artesana', 36, 'hondo', 96, 104),
     logo('tinta', y=88, w=200, r=96),
-    prod('lotus', 130, 214, 832, 6, 18),
-    txt('d', 'Lotus', 320, 'hondo', 96, 1000))
+    prod('lotus', 156, 200, 776, 6, 18),
+    txt('d', 'Lotus', 310, 'hondo', 96, 930),
+    aviso('hondo'))
 
 pieza('2027-01-12-pistacho', 'granate',
     txt('d', 'Pistacho', 214, 'crema', 96, 96),
     txt('r', 'Galleta artesana', 36, 'sol', 100, 334),
     prod('pistacho', 292, 440, 920, 0, 18),
-    logo('crema', 96, 1150, 200))
+    logo('crema', 96, 1150, 200),
+    franja('hondo'), aviso('crema'))
 
 def fila(y, hueca, desplaza):
     est = f'color:transparent;-webkit-text-stroke:4px {C["granate"]};' if hueca else ''
@@ -223,7 +243,8 @@ pieza('2027-01-14-cafe', 'crema',
     prod('vaso', 305, 1110 - round(alto('vaso', 470)), 470),
     caja(0, 1136, 1080, 214, 'granate'),
     txt('m', 'para llevar, claro', 62, 'crema', 96, 1168),
-    logo('crema', y=1154, w=180, r=96))
+    logo('crema', y=1154, w=180, r=96),
+    aviso('crema'))
 
 pieza('2027-01-15-cafe-y-galleta', 'sol',
     txt('r', 'Café + galleta', 40, 'hondo', 96, 118),
@@ -234,13 +255,15 @@ pieza('2027-01-15-cafe-y-galleta', 'sol',
     suelo(150, 420, 1100, h=42), suelo(530, 450, 1100, h=42),
     pie_en('vaso', 182, 1100, 344), pie_en('choco', 536, 1106, 450),
     txt('t', 'café + galleta', 42, 'crema', 96, 1172),
-    logo('crema', y=1148, w=200, r=96))
+    logo('crema', y=1148, w=200, r=96),
+    aviso('crema', True))
 
 pieza('2027-01-17-para-llevar', 'crema',
     foto('../../../fotos-producto/vaso-calle.jpg', 48, 48, 984, 900, 984, 0, -170),
     txt('r', 'Pídelo y sigue', 34, 'granate', 96, 992),
     txt('d', 'Café para<br>llevar', 106, 'granate', 96, 1046),
-    logo('granate', y=1132, w=210, r=96))
+    logo('granate', y=1132, w=210, r=96),
+    aviso('granate'))
 
 pieza('2027-01-19-semana-gris', 'granate',
     txt('d', 'Para una<br>semana gris.', 142, 'crema', 96, 104),
@@ -248,7 +271,8 @@ pieza('2027-01-19-semana-gris', 'granate',
     caja(0, 1120, 1080, 230, 'crema'),
     suelo(70, 380, 1140, h=42), suelo(420, 610, 1140, h=42),
     pie_en('vaso', 100, 1140, 330), pie_en('lotus', 420, 1150, 610),
-    logo('granate', y=1166, w=210, r=96))
+    logo('granate', y=1146, w=200, r=96),
+    aviso('granate', True))
 
 def opcion(y, letra, nombre):
     return (caja(96, y, 888, 196, 'granate', 40) +
@@ -277,14 +301,16 @@ pieza('2027-01-24-galletas', 'azul',
     fila_g(10, 0, -40), fila_g(262, 1, -150), fila_g(514, 0, -90), fila_g(766, 1, -30), fila_g(1018, 0, -130),
     prod('pistacho', 70, 150, 530, -10, 16),
     prod('lotus', 500, 450, 520, 12, 16),
-    prod('choco', 120, 730, 570, 4, 16))
+    prod('choco', 120, 730, 570, 4, 16),
+    franja('hondo'), aviso('crema', True))
 
 pieza('2027-01-28-solo-o-con-leche', 'crema',
     foto('../../../fotos-producto/vasos.jpg', 48, 48, 984, 750, 1240, -128, -522),
     txt('r', 'Encuesta de mostrador', 34, 'granate', 96, 828),
     txt('d', '¿Café solo<br>o con leche?', 126, 'granate', 96, 888),
     txt('t', 'Cuéntanoslo en comentarios.', 38, 'hondo', 96, 1198),
-    logo('granate', y=1150, w=190, r=96))
+    logo('granate', y=1150, w=190, r=96),
+    aviso('hondo', True))
 
 pieza('2027-01-29-cafe-y-galleta', 'granate',
     caja(96, 96, 888, 700, 'crema', 0, 'border-radius:444px 444px 40px 40px;'),
@@ -294,13 +320,14 @@ pieza('2027-01-29-cafe-y-galleta', 'granate',
     txt('r', 'Café + galleta', 40, 'sol', 96, 846),
     txt('d', 'por solo', 92, 'crema', 96, 898),
     txt('d', '5 €', 248, 'crema', 90, 1000),
-    logo('crema', y=1134, w=230, r=96))
+    logo('crema', y=1134, w=230, r=96),
+    aviso('crema', True))
 
 pieza('2027-01-31-choco-chips', 'crema',
     txt('d', 'Choco<br>chips', 214, 'granate', 96, 100),
     prod('choco', -10, 560, 1420, -6, 22),
     pegatina('2,80 €', 744, 286, 234, 'la galleta', 8, C['hondo']),
-    )
+    franja('granate'), aviso('crema'))
 
 for nombre, (h, fondo, cuerpo) in PIEZAS.items():
     estilo = CSS + (f'.pieza{{height:{h}px}}' if h != 1350 else '')
