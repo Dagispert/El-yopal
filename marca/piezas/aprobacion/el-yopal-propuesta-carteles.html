@@ -15,21 +15,23 @@ img{display:block}
 .pareja{display:flex;gap:6mm}
 .pareja img{width:86mm;height:143.33mm;outline:.2mm solid #cfc8bd}
 /* Página 1 */
-.logo{width:54mm;margin-bottom:6mm}
+.logo{width:50mm;margin-bottom:5mm}
+.cierre{font-weight:700;margin-top:3mm}
 .opciones{display:flex;flex-direction:column;gap:3mm;margin-top:5mm}
 .opcion{display:flex;align-items:center;justify-content:space-between;border-top:.2mm solid #e4ded3;padding-top:3mm}
-.opcion h3{font-size:21pt}
+.opcion h3{font-size:19pt;width:46mm}
 .opcion .letra{font-size:46pt;display:block}
 .opcion .pareja{gap:4mm}
-.opcion .pareja img{width:33mm;height:55mm}
-.cierre{font-weight:700;margin-top:3mm}
+.opcion .pareja img{width:22.4mm;height:56mm}
+.opcion .mini{width:59.7mm;height:56mm}
 /* Una opción por página */
-.abajo{display:flex;gap:6mm;margin-top:7mm}
-.sim{width:84mm;flex:none}
-.sim img{width:84mm}
-.sim p{font-size:12pt;color:#555;margin-top:2mm;line-height:1.3}
-.notas{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:5mm;padding-top:1mm}
-.notas b{display:block}
+.grande{justify-content:center}
+.pareja.grande img{width:66mm;height:165mm}
+.abajo{display:flex;gap:6mm;margin-top:6mm}
+.sim{width:62mm;flex:none}
+.sim img{width:62mm}
+.sim p{font-size:12pt;color:#555;margin-top:1mm;line-height:1.25}
+.notas{flex:1;display:flex;flex-direction:column;gap:4mm}
 /* Instagram */
 .rejilla{display:grid;grid-template-columns:repeat(3,53mm);gap:5mm 5mm}
 .rejilla img{width:53mm;height:66.25mm;outline:.2mm solid #cfc8bd}
@@ -37,26 +39,17 @@ img{display:block}
 h3.sub{margin:7mm 0 3mm}
 .fin{display:flex;gap:8mm;align-items:center}
 .fin img{width:60mm;height:75mm;outline:.2mm solid #cfc8bd}
-/* Respuesta */
-ol{list-style:none;counter-reset:n;margin-top:4mm;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-li{counter-increment:n;display:flex;gap:5mm;border-top:.2mm solid #e4ded3;padding-top:4mm;font-size:13.5pt}
-li::before{content:counter(n);font:900 22pt/1 Sansita,serif;color:#8C1D2F;width:8mm;flex:none}
-li>div{flex:1}
-.casillas{display:flex;gap:10mm;margin-top:3mm}
-.casillas span{display:flex;align-items:center;gap:2.5mm}
-.casillas i{width:6mm;height:6mm;border:.35mm solid #8C1D2F;border-radius:1mm;display:block}
-.linea{border-bottom:.25mm solid #999;height:9mm}
 </style></head><body>
 <section>
 <img class="logo" src="../../../escritorio/app/marca/logotipo-granate.svg" alt="El Yopal">
 <h1>Carteles de la entrada</h1>
-<p>Dos carteles fijos de 60 × 100 cm, uno a cada lado de la entrada. Elige el diseño que más te guste.</p>
+<p>Dos carteles fijos de 60 × 150 cm, uno a cada lado de la entrada. Elige el diseño que más te guste.</p>
 <p class="cierre">No llevan precios ni ofertas, para que sirvan siempre.</p>
-<div class="opciones"><div class="opcion"><h3><span class="letra">A</span>Con foto</h3><div class="pareja "><img src="../carteles-entrada/foto-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/foto-derecho.png" alt="Cartel derecho, galletas"></div></div><div class="opcion"><h3><span class="letra">B</span>Letras y dibujo</h3><div class="pareja "><img src="../carteles-entrada/dos-tintas-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/dos-tintas-derecho.png" alt="Cartel derecho, galletas"></div></div><div class="opcion"><h3><span class="letra">C</span>Toldo</h3><div class="pareja "><img src="../carteles-entrada/toldo-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/toldo-derecho.png" alt="Cartel derecho, galletas"></div></div></div>
+<div class="opciones"><div class="opcion"><h3><span class="letra">A</span>Con foto</h3><div class="pareja "><img src="../carteles-entrada/foto-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/foto-derecho.png" alt="Cartel derecho, galletas"></div><img class="mini" src="../carteles-entrada/pareja-foto.png" alt="Dibujo en la entrada"></div><div class="opcion"><h3><span class="letra">B</span>Letras y dibujo</h3><div class="pareja "><img src="../carteles-entrada/dos-tintas-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/dos-tintas-derecho.png" alt="Cartel derecho, galletas"></div><img class="mini" src="../carteles-entrada/pareja-dos-tintas.png" alt="Dibujo en la entrada"></div><div class="opcion"><h3><span class="letra">C</span>Toldo</h3><div class="pareja "><img src="../carteles-entrada/toldo-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/toldo-derecho.png" alt="Cartel derecho, galletas"></div><img class="mini" src="../carteles-entrada/pareja-toldo.png" alt="Dibujo en la entrada"></div></div>
 </section>
 <section>
 <h1>A · Con foto</h1>
-<div class="pareja "><img src="../carteles-entrada/foto-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/foto-derecho.png" alt="Cartel derecho, galletas"></div>
+<div class="pareja grande"><img src="../carteles-entrada/foto-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/foto-derecho.png" alt="Cartel derecho, galletas"></div>
 <div class="abajo">
 <div class="sim"><img src="../carteles-entrada/pareja-foto.png" alt="Dibujo de los carteles en la entrada"><p>Así quedarían en la entrada. Es un dibujo, no una foto.</p></div>
 <div class="notas"><p><b>Cómo es:</b> El vaso y la galleta en foto, con el nombre de cada cosa en grande.</p><p><b>Lo mejor:</b> Se entiende al momento. Ves el producto y te apetece.</p><p><b>Ten en cuenta:</b> Es una foto impresa. Al sol pierde color: conviene una capa protectora.</p></div>
@@ -64,7 +57,7 @@ li>div{flex:1}
 </section>
 <section>
 <h1>B · Letras y dibujo</h1>
-<div class="pareja "><img src="../carteles-entrada/dos-tintas-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/dos-tintas-derecho.png" alt="Cartel derecho, galletas"></div>
+<div class="pareja grande"><img src="../carteles-entrada/dos-tintas-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/dos-tintas-derecho.png" alt="Cartel derecho, galletas"></div>
 <div class="abajo">
 <div class="sim"><img src="../carteles-entrada/pareja-dos-tintas.png" alt="Dibujo de los carteles en la entrada"><p>Así quedarían en la entrada. Es un dibujo, no una foto.</p></div>
 <div class="notas"><p><b>Cómo es:</b> Sin fotos. Letras grandes repetidas y un dibujo, con colores planos.</p><p><b>Lo mejor:</b> Es la que mejor aguanta el sol.</p><p><b>Ten en cuenta:</b> Abre menos el apetito, porque no hay foto.</p></div>
@@ -72,7 +65,7 @@ li>div{flex:1}
 </section>
 <section>
 <h1>C · Toldo</h1>
-<div class="pareja "><img src="../carteles-entrada/toldo-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/toldo-derecho.png" alt="Cartel derecho, galletas"></div>
+<div class="pareja grande"><img src="../carteles-entrada/toldo-izquierdo.png" alt="Cartel izquierdo, café"><img src="../carteles-entrada/toldo-derecho.png" alt="Cartel derecho, galletas"></div>
 <div class="abajo">
 <div class="sim"><img src="../carteles-entrada/pareja-toldo.png" alt="Dibujo de los carteles en la entrada"><p>Así quedarían en la entrada. Es un dibujo, no una foto.</p></div>
 <div class="notas"><p><b>Cómo es:</b> Un toldo granate dibujado arriba, una pregunta y el producto muy grande.</p><p><b>Lo mejor:</b> Es la más grande y cercana. La que más se diferencia.</p><p><b>Ten en cuenta:</b> También lleva fotos. Conviene una capa protectora contra el sol.</p></div>
@@ -80,15 +73,10 @@ li>div{flex:1}
 </section>
 <section>
 <h1>Instagram</h1>
-<p>Estas son las primeras publicaciones. Míralas y dime si te encajan.</p>
+<p>Estas son las primeras publicaciones.</p>
 <h3 class="sub">Presentación · 29 de diciembre</h3>
 <div class="rejilla"><img src="../instagram/2026-12-29-presentacion-1.png" alt="Presentación, imagen 1"><img src="../instagram/2026-12-29-presentacion-2.png" alt="Presentación, imagen 2"><img src="../instagram/2026-12-29-presentacion-3.png" alt="Presentación, imagen 3"><img src="../instagram/2026-12-29-presentacion-4.png" alt="Presentación, imagen 4"><img src="../instagram/2026-12-29-presentacion-5.png" alt="Presentación, imagen 5"><p class="texto">Una sola publicación con cinco imágenes. Se pasan con el dedo.</p></div>
 <h3 class="sub">Fin de año · 31 de diciembre</h3>
 <div class="fin"><img src="../instagram/2026-12-31-fin-de-ano.png" alt="Publicación de fin de año"><p>Para despedir 2026 y felicitar el año.</p></div>
-</section>
-<section>
-<h1>Tu respuesta</h1>
-<p>Contesta por WhatsApp con el número y tu respuesta.</p>
-<ol><li><div><p><b>Diseño de los carteles:</b> A, B o C.</p><div class="casillas"><span><i></i>A</span><span><i></i>B</span><span><i></i>C</span></div></div></li><li><div><p>¿Las medidas son 60 × 100 cm? Mídelo antes de fabricar.</p><div class="casillas"><span><i></i>Sí</span><span><i></i>Cambiar</span></div></div></li><li><div><p>¿Quieres cambiar algún texto?</p><div class="casillas"><span><i></i>No</span><span><i></i>Cambiar</span></div><div class="linea"></div></div></li><li><div><p>Instagram: ¿apruebas la presentación y el post de fin de año?</p><div class="casillas"><span><i></i>Sí</span><span><i></i>Cambiar</span></div></div></li><li><div><p>¿La galleta choco chips cuesta 2,80 €?</p><div class="casillas"><span><i></i>Sí</span><span><i></i>Cambiar</span></div></div></li><li><div><p>¿Las galletas se hornean en el día?</p><div class="casillas"><span><i></i>Sí</span><span><i></i>No</span></div></div></li><li><div><p>Barrio y ciudad, para las etiquetas de Instagram.</p><div class="linea"></div></div></li><li><div><p>¿Tienes fotos propias del café?</p><div class="casillas"><span><i></i>Sí</span><span><i></i>No</span></div></div></li></ol>
 </section>
 </body></html>
