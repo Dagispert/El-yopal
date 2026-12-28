@@ -1,0 +1,16 @@
+# Carteles de la entrada · 50 × 150 cm · diseño Toldo
+
+Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta.pdf`.
+
+- Página 1: izquierdo (café). Página 2: derecho (galleta).
+- Tamaño final (corte): 500 × 1500 mm.
+- Sangrado: 5 mm por lado. Marcas de corte fuera del sangrado.
+- Imprimir al 100 %, sin "ajustar a la página".
+- Color en RGB (sRGB). Pide una prueba de color.
+- Texto, toldo y logotipo de arriba son vectoriales. No hacen falta fuentes.
+- El logotipo del vaso es el original vectorial, colocado sobre la foto.
+- Fotos: las originales dan entre 55 y 74 ppp a tamaño real. Se han remuestreado (vaso ×4, galletas ×3) a 175-223 ppp para evitar escalones en los bordes. No añade detalle: de muy cerca se ven algo suaves.
+- Contorno del vaso suavizado. Quitadas una miga suelta y unas motas.
+- Material para exterior: panel de aluminio (dibond) de 3 mm, vinilo impreso y laminado UV mate.
+
+`izquierdo.png` y `derecho.png` son solo para verlos antes.

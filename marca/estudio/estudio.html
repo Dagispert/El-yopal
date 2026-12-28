@@ -1494,13 +1494,15 @@ function textosPan(ctx, v) {
    Se compone sobre una maqueta de 1200 × 2000 (60 × 100 cm) que se encaja en el tamaño elegido. */
 const limEnt = (a, h) => { a = Math.max(30, Math.min(150, a)); return [a, Math.max(a * 1.2, Math.min(300, h))]; };
 function geoEnt(v) {
-  const [a, h] = limEnt(numCm(v.ancho, 60), numCm(v.alto, 150));
+  const [a, h] = limEnt(numCm(v.ancho, 50), numCm(v.alto, 150));
   const W = 1200, H = Math.round(W * h / a), k = Math.min(1, H / 2000);
   /* t = 0 es la composición de 60 × 100 y t = 1 la de 60 × 150; entre medias se interpola */
   const extra = k < 1 ? 0 : H - 2000, t = Math.min(1, extra / 1000), L = (x, y) => x + (y - x) * t;
-  const ox = (W - 1200 * k) / 2, oy = k < 1 ? 0 : Math.max(0, extra - 1000) * 0.35, banda = L(426, 500), bandY = H - banda * k - (k < 1 ? 0 : Math.max(0, extra - 1000) * 0.65);
+  /* u = 0 hasta 60 × 150 y u = 1 en 50 × 150 (1:3); solo el toldo tiene composición propia ahí (L3) */
+  const u = Math.max(0, Math.min(1, (extra - 1000) / 600)), L3 = (x, y, z) => (u > 0 ? y + (z - y) * u : L(x, y));
+  const ox = (W - 1200 * k) / 2, oy = k < 1 || v.estilo === 'toldo' ? 0 : Math.max(0, extra - 1000) * 0.35, banda = L(426, 500), bandY = H - banda * k - (k < 1 ? 0 : Math.max(0, extra - 1000) * 0.65);
   /* suelo: borde superior de la banda, en medidas de la maqueta */
-  return { a, h, W, H, k, t, L, ox, oy, mg: 3 * W / a, banda, bandY, suelo: (bandY - oy) / k };
+  return { a, h, W, H, k, t, L, u, L3, ox, oy, mg: 3 * W / a, banda, bandY, suelo: (bandY - oy) / k };
 }
 /* La banda deja al logotipo (50 % del ancho) aire arriba y abajo: 21 cm en 60 × 100 y 25 cm en 60 × 150 */
 const ENT = { borde: 90, logoW: 600, aire: 60 };
@@ -1518,11 +1520,13 @@ const ENT_PROD = {
   toldo: {
     izq: {
       corto: [{ foto: 'vaso_limpio', alto: 1050, cx: 882, cy: 1622, giro: -8 }],
-      largo: [{ foto: 'vaso_limpio', alto: 1160, cx: 858, cy: 1880, giro: -8 }, { foto: 'galleta_limpia', alto: 1220, cx: 735, cy: 2740 }]
+      largo: [{ foto: 'vaso_limpio', alto: 1160, cx: 858, cy: 1880, giro: -8 }, { foto: 'galleta_limpia', alto: 1220, cx: 735, cy: 2740 }],
+      estrecho: [{ cx: 760, cy: 2260, alto: 1390 }, { cx: 700, cy: 3290, alto: 1300 }]
     },
     der: {
       corto: [{ foto: 'galleta_limpia', alto: 1045, cx: 880, cy: 1655 }],
-      largo: [{ foto: 'galleta_lotus', alto: 900, cx: 800, cy: 1680, giro: -8 }, { foto: 'galleta_limpia', alto: 1400, cx: 790, cy: 2430 }]
+      largo: [{ foto: 'galleta_lotus', alto: 900, cx: 800, cy: 1680, giro: -8 }, { foto: 'galleta_limpia', alto: 1400, cx: 790, cy: 2430 }],
+      estrecho: [{ cx: 770, cy: 1990, alto: 1200 }, { cx: 840, cy: 3000, alto: 1600 }]
     }
   }
 };
@@ -1530,7 +1534,7 @@ function fotosEnt(v, lado) {
   const g = geoEnt(v), S = ENT_PROD[v.estilo === 'toldo' ? 'toldo' : 'foto'][lado], largo = g.t >= 0.5;
   return conIds((largo ? S.largo : S.corto).map((P) => {
     /* con la misma cantidad de productos se interpola entre las dos medidas */
-    const val = (c) => { const i = (largo ? S.largo : S.corto).indexOf(P), A = S.corto[i], B = S.largo[i]; return S.corto.length === S.largo.length && A[c] !== undefined ? g.L(A[c], B[c]) : P[c]; };
+    const val = (c) => { const i = (largo ? S.largo : S.corto).indexOf(P), A = S.corto[i], B = S.largo[i]; const x = S.corto.length === S.largo.length && A[c] !== undefined ? g.L(A[c], B[c]) : P[c]; return g.u > 0 && S.estrecho && S.estrecho[i][c] !== undefined ? x + (S.estrecho[i][c] - x) * g.u : x; };
     const vis = VIS[P.foto], asp = ASP[P.foto], alto = P.cy === undefined ? Math.min(val('alto'), g.suelo - 695) : val('alto'), giro = P.giro || 0;
     const an = alto * asp / (vis[3] - vis[1]), alt = an / asp;
     const [dx, dy] = rot(((vis[0] + vis[2]) / 2 - 0.5) * an, ((vis[1] + vis[3]) / 2 - 0.5) * alt, giro);
@@ -1611,7 +1615,7 @@ function palabraEnt(ctx, v) {
 /* Toldo del kiosco: granate plano, a sangre y con ondas */
 const TOLDO = { liso: 325, onda: 75, logoY: 65, logoH: 240 };
 function toldoEnt(ctx, g) {
-  const sg = sangrado, r = TOLDO.onda * g.k, y = g.L(TOLDO.liso, 370) * g.k;
+  const sg = sangrado, r = TOLDO.onda * g.k, y = g.L3(TOLDO.liso, 370, 429) * g.k;
   const n = Math.round(g.W / (2 * r)), r1 = g.W / (2 * n), extra = sg ? 1 : 0;
   let d = `M${nf(-sg)} ${nf(-sg)} H${nf(g.W + sg)} V${nf(y)} H${nf(g.W + extra * 2 * r1)}`;
   for (let i = n + extra; i > -extra; i--) d += ` A${nf(r1)} ${nf(r1)} 0 0 1 ${nf((i - 1) * 2 * r1)} ${nf(y)}`;
@@ -1620,12 +1624,12 @@ function toldoEnt(ctx, g) {
 }
 /* Pregunta en dos líneas, alineada a la izquierda, y la nota a mano junto al producto */
 function textosToldo(ctx, v, g, col) {
-  const der = v.lado === 'der', borde = g.L(ENT.borde, 70), ancho1 = 1200 - 2 * borde;
+  const der = v.lado === 'der', borde = g.L3(ENT.borde, 70, 75), ancho1 = 1200 - 2 * borde;
   const todas = [v.tolIzq1, v.tolIzq2, v.tolDer1, v.tolDer2].map((t) => t || ' ');
   medir(ctx, FD(100), 0);
   const M = todas.map((t) => ctx.measureText(t));
   const s = Math.min(380, ...M.map((m) => 100 * ancho1 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight)));
-  const base1 = g.L(TOLDO.liso, 370) + TOLDO.onda + g.L(55, 100) + Math.max(...M.map((m) => m.actualBoundingBoxAscent)) / 100 * s;
+  const base1 = g.L3(TOLDO.liso, 370, 429) + TOLDO.onda + g.L3(55, 100, 120) + Math.max(...M.map((m) => m.actualBoundingBoxAscent)) / 100 * s;
   G(ctx, 'titular', () => [der ? v.tolDer1 : v.tolIzq1, der ? v.tolDer2 : v.tolIzq2].forEach((t, i) => {
     medir(ctx, FD(s), 0);
     texto(ctx, t, borde + (t ? ctx.measureText(t).actualBoundingBoxLeft : 0), base1 + i * 0.9 * s, { font: FD(s), color: col.tinta });
@@ -1633,9 +1637,9 @@ function textosToldo(ctx, v, g, col) {
   const nota = der ? v.tolNotaDer : v.tolNotaIzq;
   if (!nota) return;
   let L = [nota];
-  if (ancho(ctx, nota, FM(118), 0) > 430 && /\s/.test(nota.trim())) L = partirDos(ctx, nota);
-  const sn = Math.min(128, ...L.map((l) => 100 * 420 / ancho(ctx, l, FM(100), 0)));
-  const cx = der ? g.L(262, 250) : g.L(280, 232), cy = der ? g.L(1320, 1400) : g.L(1345, 1430);
+  if (ancho(ctx, nota, FM(118), 0) > g.L3(430, 430, 700) && /\s/.test(nota.trim())) L = partirDos(ctx, nota);
+  const sn = Math.min(g.L3(128, 128, 150), ...L.map((l) => 100 * g.L3(420, 420, 560) / ancho(ctx, l, FM(100), 0)));
+  const cx = der ? g.L3(262, 250, 355) : g.L3(280, 232, 390), cy = der ? g.L3(1320, 1400, 1325) : g.L3(1345, 1430, 1325);
   G(ctx, 'nota', () => girar(ctx, cx, cy, -8, () => L.forEach((l, i) => texto(ctx, l, cx, cy + (i - (L.length - 1) / 2) * sn * 0.92 + sn * 0.3, { font: FM(sn), color: col.tinta, align: 'center' }))));
 }
 /* Extremos visibles de un producto sin girar: [izquierda, derecha, base] */
@@ -1666,8 +1670,8 @@ function fondoEnt(ctx, v) {
 function textosEnt(ctx, v) {
   const g = geoEnt(v), col = colorEnt(v), der = v.lado === 'der';
   if (v.estilo === 'toldo') {
-    const lh = g.L(TOLDO.logoH, 280) * g.k, im = img(ASSETS.logo_crema), lw = lh * (im ? im.naturalWidth / im.naturalHeight : 1.96);
-    logoIzq(ctx, 'logo_crema', (g.W - lw) / 2, g.L(TOLDO.logoY, 75) * g.k, lh);
+    const lh = g.L3(TOLDO.logoH, 280, 290) * g.k, im = img(ASSETS.logo_crema), lw = lh * (im ? im.naturalWidth / im.naturalHeight : 1.96);
+    logoIzq(ctx, 'logo_crema', (g.W - lw) / 2, g.L3(TOLDO.logoY, 75, 82) * g.k, lh);
     ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.k, g.k);
     textosToldo(ctx, v, g, col);
     ctx.restore();
@@ -1956,8 +1960,8 @@ PLANT.entrada = {
   ppp: (v) => { const p = pxDe(geoEnt(v), 150); return 'PNG a ' + p.w + ' × ' + p.h + ' px: se exportará a ' + Math.round(p.ppp) + ' ppp'; },
   pdf: { sangrado: 5, marcas: true, etiqueta: 'PDF de imprenta' },
   tam: {
-    etiqueta: 'Tamaño de cada cartel (cm)', def: [60, 150], lim: limEnt, cambiar: cambiarTamanoEnt, vertical: true,
-    atajos: [['60 × 150', 60, 150], ['60 × 100', 60, 100], ['50 × 70', 50, 70], ['70 × 100', 70, 100], ['A1 · 59,4 × 84,1', 59.4, 84.1]],
+    etiqueta: 'Tamaño de cada cartel (cm)', def: [50, 150], lim: limEnt, cambiar: cambiarTamanoEnt, vertical: true,
+    atajos: [['50 × 150', 50, 150], ['60 × 150', 60, 150], ['60 × 100', 60, 100], ['50 × 70', 50, 70], ['70 × 100', 70, 100], ['A1 · 59,4 × 84,1', 59.4, 84.1]],
     ayuda: 'Siempre en vertical. Ancho de 30 a 150 cm.'
   },
   campos: [
@@ -1980,7 +1984,7 @@ PLANT.entrada = {
     { id: 'tolNotaDer', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' }
   ],
   defecto: () => {
-    const v = { lado: 'izq', estilo: 'foto', ancho: 60, alto: 150, izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', tolIzq1: '¿Un', tolIzq2: 'café?', tolNotaIzq: 'recién hecho', tolDer1: '¿Una', tolDer2: 'galleta?', tolNotaDer: '¡artesana!', guardado: {}, manual: false };
+    const v = { lado: 'izq', estilo: 'toldo', ancho: 50, alto: 150, izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', tolIzq1: '¿Un', tolIzq2: 'café?', tolNotaIzq: 'recién hecho', tolDer1: '¿Una', tolDer2: 'galleta?', tolNotaDer: '¡artesana!', guardado: {}, manual: false };
     v.fotos = fotosEnt(v, 'izq');
     return v;
   }
@@ -2252,7 +2256,7 @@ class SvgCtx {
     }
     // resolución: el doble del tamaño con el que se dibuja (máx. 2000 px) para no inflar el archivo
     const dib = Math.max(w, h) * Math.hypot(this.M[0], this.M[1]);
-    const lado = Math.round(Math.min(2000, Math.max(500, dib * 2), Math.max(im.naturalWidth, im.naturalHeight)) / 100) * 100;
+    const lado = this.nativo ? Math.max(im.naturalWidth, im.naturalHeight) : Math.round(Math.min(2000, Math.max(500, dib * 2), Math.max(im.naturalWidth, im.naturalHeight)) / 100) * 100;
     const clave = im.src + '|' + lado;
     let url = d.fotos.get(clave);
     if (!url) {
@@ -2298,7 +2302,7 @@ async function cargarMarcaSvg() {
     marcaSvg.set(url, { vb: vb[1], inner });
   }
 }
-async function construirSvg(id, v) {
+async function construirSvg(id, v, opc) {
   await cargarMarcaSvg();
   const T = PLANT[id];
   const datos = { marca: marcaSvg, fotos: new Map() };
@@ -2307,7 +2311,9 @@ async function construirSvg(id, v) {
   for (let i = 0; i < 4; i++) {
     S = new SvgCtx(DIM(id, v).w, DIM(id, v).h, med, datos);
     faltan = false;
-    dibujarPieza(S, id, v);
+    S.nativo = !!(opc && opc.nativo);
+    sangrado = (opc && opc.sangrado) || 0;
+    try { dibujarPieza(S, id, v); } finally { sangrado = 0; }
     if (!faltan) break;
     await Promise.all(Array.from(cargando));
   }
