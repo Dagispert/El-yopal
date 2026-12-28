@@ -1490,20 +1490,23 @@ function geoEnt(v) {
 const ENT = { borde: 90, banda: 426, logoW: 600, aire: 60, techo: 705 };
 /* Producto de cada lado: ancho y alto visibles en la maqueta. El vaso llena el alto; la galleta, el ancho (74 %) */
 const ENT_PROD = { izq: { foto: 'vaso_limpio', alto: 869 }, der: { foto: 'galleta_limpia', alto: 879 } };
+/* Estilo toldo: producto gigante que se sale por abajo y por la derecha. Centro y alto de lo visible, en la maqueta */
+const ENT_TOLDO = { izq: { foto: 'vaso_limpio', alto: 1050, cx: 882, cy: 1622, giro: -8 }, der: { foto: 'galleta_limpia', alto: 1045, cx: 880, cy: 1655, giro: 0 } };
 function fotosEnt(v, lado) {
-  const g = geoEnt(v), P = ENT_PROD[lado], vis = VIS[P.foto], asp = ASP[P.foto];
-  const alto = Math.min(P.alto, g.suelo - ENT.techo + 10);
+  const g = geoEnt(v), toldo = v.estilo === 'toldo', P = (toldo ? ENT_TOLDO : ENT_PROD)[lado], vis = VIS[P.foto], asp = ASP[P.foto];
+  const alto = toldo ? P.alto : Math.min(P.alto, g.suelo - ENT.techo + 10);
   const an = alto * asp / (vis[3] - vis[1]), alt = an / asp;
-  const x = 600 - ((vis[0] + vis[2]) / 2 - 0.5) * an, y = g.suelo - (vis[3] - 0.5) * alt;
-  return conIds([{ foto: P.foto, x: g.ox + x * g.k, y: g.oy + y * g.k, ancho: an * g.k, giro: 0, capa: 'detras' }]);
+  const [dx, dy] = rot(((vis[0] + vis[2]) / 2 - 0.5) * an, ((vis[1] + vis[3]) / 2 - 0.5) * alt, P.giro || 0);
+  const x = (toldo ? P.cx : 600) - dx, y = toldo ? P.cy - dy : g.suelo - (vis[3] - 0.5) * alt;
+  return conIds([{ foto: P.foto, x: g.ox + x * g.k, y: g.oy + y * g.k, ancho: an * g.k, giro: P.giro || 0, capa: 'detras' }]);
 }
 /* Cambiar de lado o de estilo conserva los productos de cada cartel */
 function cambiarEnt(v, campo, val) {
   if (v[campo] === val) return;
   v.guardado = v.guardado || {};
-  if (v.estilo === 'foto') v.guardado[v.lado] = v.fotos;
+  if (v.estilo !== 'tintas') v.guardado[v.estilo + ':' + v.lado] = v.fotos;
   v[campo] = val;
-  v.fotos = v.estilo === 'foto' ? v.guardado[v.lado] || fotosEnt(v, v.lado) : [];
+  v.fotos = v.estilo === 'tintas' ? [] : v.guardado[v.estilo + ':' + v.lado] || fotosEnt(v, v.lado);
 }
 function cambiarTamanoEnt(v, a, h) {
   const A = geoEnt(v);
@@ -1518,7 +1521,7 @@ async function repartirEnt(v) {
   if (v.fotos.length === 1) { const d = fotosEnt(v, v.lado)[0]; Object.assign(v.fotos[0], { x: d.x, y: d.y, ancho: d.ancho, giro: d.giro }); if (v.fotos[0].foto !== d.foto) await repartirLista(v.fotos, cajaEnt(v), 0.96); } else await repartirLista(v.fotos, cajaEnt(v));
 }
 const cajaEnt = (v) => { const g = geoEnt(v); return [g.ox + ENT.borde * g.k, g.oy + ENT.techo * g.k, (1200 - 2 * ENT.borde) * g.k, (g.suelo - ENT.techo) * g.k]; };
-const colorEnt = (v) => (v.lado === 'der' ? { fondo: C.sol, tinta: C.granate, banda: C.granate, logo: 'logo_crema' } : { fondo: C.granate, tinta: C.crema, banda: C.crema, logo: 'logo_granate' });
+const colorEnt = (v) => (v.estilo === 'toldo' ? (v.lado === 'der' ? { fondo: C.crema, tinta: C.granate } : { fondo: C.azul, tinta: C.hondo }) : v.lado === 'der' ? { fondo: C.sol, tinta: C.granate, banda: C.granate, logo: 'logo_crema' } : { fondo: C.granate, tinta: C.crema, banda: C.crema, logo: 'logo_granate' });
 /* Medidas comunes a los dos lados: se calculan con los textos de ambos */
 function medidasEnt(ctx, v) {
   const ancho1 = 1200 - 2 * ENT.borde;
@@ -1555,6 +1558,36 @@ function palabraEnt(ctx, v) {
   const asc = Math.max(...frases.map((f) => ctx.measureText(f).actualBoundingBoxAscent / 100)) * s;
   return { frase: frases[v.lado === 'der' ? 1 : 0], s, asc, paso: asc + 0.14 * s };
 }
+/* Toldo del kiosco: granate plano, a sangre y con ondas */
+const TOLDO = { liso: 325, onda: 75, logoY: 65, logoH: 240 };
+function toldoEnt(ctx, g) {
+  const sg = sangrado, r = TOLDO.onda * g.k, y = TOLDO.liso * g.k;
+  const n = Math.round(g.W / (2 * r)), r1 = g.W / (2 * n), extra = sg ? 1 : 0;
+  let d = `M${nf(-sg)} ${nf(-sg)} H${nf(g.W + sg)} V${nf(y)} H${nf(g.W + extra * 2 * r1)}`;
+  for (let i = n + extra; i > -extra; i--) d += ` A${nf(r1)} ${nf(r1)} 0 0 1 ${nf((i - 1) * 2 * r1)} ${nf(y)}`;
+  d += ` H${nf(-sg)} Z`;
+  G(ctx, 'toldo', () => { ctx.fillStyle = C.granate; if (ctx.__svg) ctx.relleno(d); else ctx.fill(new Path2D(d)); });
+}
+/* Pregunta en dos líneas, alineada a la izquierda, y la nota a mano junto al producto */
+function textosToldo(ctx, v, g, col) {
+  const der = v.lado === 'der', ancho1 = 1200 - 2 * ENT.borde;
+  const todas = [v.tolIzq1, v.tolIzq2, v.tolDer1, v.tolDer2].map((t) => t || ' ');
+  medir(ctx, FD(100), 0);
+  const M = todas.map((t) => ctx.measureText(t));
+  const s = Math.min(380, ...M.map((m) => 100 * ancho1 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight)));
+  const base1 = TOLDO.liso + TOLDO.onda + 55 + Math.max(...M.map((m) => m.actualBoundingBoxAscent)) / 100 * s;
+  G(ctx, 'titular', () => [der ? v.tolDer1 : v.tolIzq1, der ? v.tolDer2 : v.tolIzq2].forEach((t, i) => {
+    medir(ctx, FD(s), 0);
+    texto(ctx, t, ENT.borde + (t ? ctx.measureText(t).actualBoundingBoxLeft : 0), base1 + i * 0.9 * s, { font: FD(s), color: col.tinta });
+  }));
+  const nota = der ? v.tolNotaDer : v.tolNotaIzq;
+  if (!nota) return;
+  let L = [nota];
+  if (ancho(ctx, nota, FM(118), 0) > 430 && /\s/.test(nota.trim())) L = partirDos(ctx, nota);
+  const sn = Math.min(128, ...L.map((l) => 100 * 420 / ancho(ctx, l, FM(100), 0)));
+  const cx = der ? 262 : 280, cy = der ? 1320 : 1345;
+  G(ctx, 'nota', () => girar(ctx, cx, cy, -8, () => L.forEach((l, i) => texto(ctx, l, cx, cy + (i - (L.length - 1) / 2) * sn * 0.92 + sn * 0.3, { font: FM(sn), color: col.tinta, align: 'center' }))));
+}
 /* Extremos visibles de un producto sin girar: [izquierda, derecha, base] */
 function pisoEnt(o) {
   const g = info(o), vis = VIS[o.foto];
@@ -1565,6 +1598,7 @@ function fondoEnt(ctx, v) {
   const g = geoEnt(v), col = colorEnt(v), sg = sangrado;
   ctx.fillStyle = col.fondo;
   ctx.fillRect(-sg, -sg, g.W + 2 * sg, g.H + 2 * sg);
+  if (v.estilo === 'toldo') { toldoEnt(ctx, g); return; }
   G(ctx, 'banda', () => { ctx.fillStyle = col.banda; ctx.fillRect(-sg, g.bandY, g.W + 2 * sg, g.H - g.bandY + sg); });
   if (v.estilo !== 'foto') return;
   /* sombra de contacto: el borde de la banda hace de mostrador */
@@ -1580,6 +1614,14 @@ function fondoEnt(ctx, v) {
 }
 function textosEnt(ctx, v) {
   const g = geoEnt(v), col = colorEnt(v), der = v.lado === 'der';
+  if (v.estilo === 'toldo') {
+    const lh = TOLDO.logoH * g.k, im = img(ASSETS.logo_crema), lw = lh * (im ? im.naturalWidth / im.naturalHeight : 1.96);
+    logoIzq(ctx, 'logo_crema', (g.W - lw) / 2, TOLDO.logoY * g.k, lh);
+    ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.k, g.k);
+    textosToldo(ctx, v, g, col);
+    ctx.restore();
+    return;
+  }
   ctx.save(); ctx.translate(g.ox, g.oy); ctx.scale(g.k, g.k);
   if (v.estilo === 'foto') {
     const M = medidasEnt(ctx, v);
@@ -1854,7 +1896,7 @@ PLANT.pancarta = {
 };
 PLANT.entrada = {
   nombre: 'Pareja de entrada', grupo: 'carteles', w: 1200, h: 2000, m: 1, sombra: false,
-  fondo: fondoEnt, textos: textosEnt, sinFotos: (v) => v.estilo !== 'foto', caja: cajaEnt, repartir: repartirEnt,
+  fondo: fondoEnt, textos: textosEnt, sinFotos: (v) => v.estilo === 'tintas', caja: cajaEnt, repartir: repartirEnt,
   dim: (v) => { const g = geoEnt(v); return { w: g.W, h: g.H }; },
   pxExp: (v) => { const p = pxDe(geoEnt(v), 150); return [p.w, p.h]; },
   mexp: (v) => pxDe(geoEnt(v), 150).w / 1200,
@@ -1870,7 +1912,7 @@ PLANT.entrada = {
   campos: [
     { id: 'tamano', tipo: 'tamanos' },
     { id: 'lado', tipo: 'opciones', etiqueta: 'Cartel', opciones: [['izq', 'Izquierdo'], ['der', 'Derecho']], alCambiar: (v, val) => cambiarEnt(v, 'lado', val) },
-    { id: 'estilo', tipo: 'opciones', etiqueta: 'Estilo', opciones: [['foto', 'Foto'], ['tintas', 'Dos tintas']], alCambiar: (v, val) => cambiarEnt(v, 'estilo', val) },
+    { id: 'estilo', tipo: 'opciones', etiqueta: 'Estilo', opciones: [['foto', 'Foto'], ['tintas', 'Dos tintas'], ['toldo', 'Toldo']], alCambiar: (v, val) => cambiarEnt(v, 'estilo', val) },
     { id: 'izq1', tipo: 'texto', etiqueta: 'Palabra grande', max: 12, cond: (v) => v.estilo === 'foto' && v.lado === 'izq' },
     { id: 'izq2', tipo: 'texto', etiqueta: 'Segunda línea', max: 18, cond: (v) => v.estilo === 'foto' && v.lado === 'izq' },
     { id: 'notaIzq', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'foto' && v.lado === 'izq' },
@@ -1878,10 +1920,16 @@ PLANT.entrada = {
     { id: 'der2', tipo: 'texto', etiqueta: 'Segunda línea', max: 18, cond: (v) => v.estilo === 'foto' && v.lado === 'der' },
     { id: 'notaDer', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'foto' && v.lado === 'der' },
     { id: 'palIzq', tipo: 'texto', etiqueta: 'Palabra repetida', max: 10, cond: (v) => v.estilo === 'tintas' && v.lado === 'izq' },
-    { id: 'palDer', tipo: 'texto', etiqueta: 'Palabra repetida', max: 10, cond: (v) => v.estilo === 'tintas' && v.lado === 'der' }
+    { id: 'palDer', tipo: 'texto', etiqueta: 'Palabra repetida', max: 10, cond: (v) => v.estilo === 'tintas' && v.lado === 'der' },
+    { id: 'tolIzq1', tipo: 'texto', etiqueta: 'Pregunta, línea 1', max: 10, cond: (v) => v.estilo === 'toldo' && v.lado === 'izq' },
+    { id: 'tolIzq2', tipo: 'texto', etiqueta: 'Pregunta, línea 2', max: 12, cond: (v) => v.estilo === 'toldo' && v.lado === 'izq' },
+    { id: 'tolNotaIzq', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'izq' },
+    { id: 'tolDer1', tipo: 'texto', etiqueta: 'Pregunta, línea 1', max: 10, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' },
+    { id: 'tolDer2', tipo: 'texto', etiqueta: 'Pregunta, línea 2', max: 12, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' },
+    { id: 'tolNotaDer', tipo: 'texto', etiqueta: 'Nota a mano', max: 20, cond: (v) => v.estilo === 'toldo' && v.lado === 'der' }
   ],
   defecto: () => {
-    const v = { lado: 'izq', estilo: 'foto', ancho: 60, alto: 100, izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', guardado: {}, manual: false };
+    const v = { lado: 'izq', estilo: 'foto', ancho: 60, alto: 100, izq1: 'Café', izq2: 'recién hecho', notaIzq: '¡para llevar!', der1: 'Galletas', der2: 'artesanas', notaDer: '¡elige la tuya!', palIzq: 'CAFÉ', palDer: 'GALLETAS', tolIzq1: '¿Un', tolIzq2: 'café?', tolNotaIzq: 'recién hecho', tolDer1: '¿Una', tolDer2: 'galleta?', tolNotaDer: '¡artesana!', guardado: {}, manual: false };
     v.fotos = fotosEnt(v, 'izq');
     return v;
   }
@@ -2142,6 +2190,7 @@ class SvgCtx {
     this.out.push(`<text x="${nf(x)}" y="${nf(y)}" font-family="${xe(f.fam)}" font-weight="${f.peso}" font-size="${nf(+f.tam)}"${ls ? ` letter-spacing="${nf(ls)}"` : ''} ${col}${this.op()}${this.tr()}>${xe(t)}</text>`);
   }
   camino(d, relleno) { this.out.push(`<path d="${d}" fill="${relleno}" stroke="${this.strokeStyle}" stroke-width="${nf(this.lineWidth)}" stroke-linecap="round" stroke-linejoin="round"${this.tr()}/>`); }
+  relleno(d) { this.out.push(`<path d="${d}" fill="${this.fillStyle}"${this.tr()}/>`); }
   fillText(t, x, y) { this.texto(t, x, y, false); }
   strokeText(t, x, y) { this.texto(t, x, y, true); }
   drawImage(im, x, y, w, h) {
