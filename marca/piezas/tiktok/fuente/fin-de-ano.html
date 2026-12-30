@@ -44,7 +44,7 @@ svg{overflow:visible}
  <div class="sombra" id="s1" style="left:200px;top:1228px;width:320px;height:34px"></div><div class="sombra" id="s2" style="left:500px;top:1228px;width:380px;height:34px"></div>
  <img id="cv" src="recortes/vaso.png" style="left:205px;top:802px;width:318px">
  <img id="cg" src="recortes/choco.png" style="left:495px;top:858px;width:400px">
- <div class="t" id="c2" style="top:1310px;font-size:44px;color:#4A0E18">Te esperamos bajo el toldo granate.</div>
+ <div class="t" id="c2" style="top:1310px;font-size:44px;color:#4A0E18">Te esperamos en tu kiosco de confianza.</div>
  <div class="aviso" style="color:#8C1D2F">Imágenes ilustrativas. No son fotos reales del producto.</div></div>
 <script>
 const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),DUR=18;
@@ -57,7 +57,7 @@ const rayos=(el,n,a0,a1,r0,l,k,col,g=22)=>{let s='';for(let i=0;i<n;i++){const a
 const papel=[...Array(46)].map(()=>({a:az()*6.283,v:500+az()*750,w:16+az()*16,h:34+az()*30,g:az()*360,vg:-300+az()*600,c:['#8C1D2F','#FFF4E2','#6F8FCF','#4A0E18'][Math.floor(az()*4)]}));
 // mordiscos: cada uno es un círculo grande con el borde de dientes
 const boca=(x,y,R)=>[[x,y,R],...[...Array(12)].map((_,i)=>[x+Math.cos(i*Math.PI/6)*R*.93,y+Math.sin(i*Math.PI/6)*R*.93,R*.27])];
-const BOC=[{t:2.3,c:boca(545,95,125),n:[755,680,10]},{t:3.1,c:boca(60,215,135),n:[70,800,-12]},{t:3.9,c:[...boca(530,400,150),[590,240,75]],n:[750,960,8]},{t:4.7,c:boca(310,285,420),n:[400,860,-6]}];
+const BOC=[{t:2.3,c:boca(545,95,125),n:[755,680,10]},{t:3.1,c:boca(60,215,135),n:[70,800,-12]},{t:3.9,c:[...boca(530,400,150),[590,240,75],[510,235,62]],n:[750,960,8]},{t:4.7,c:boca(310,285,420),n:[400,860,-6]}];
 const MIG=BOC.flatMap((b,k)=>[...Array(k==3?26:9)].map(()=>{const R=7+az()*13,x=k==3?-200+az()*400:b.c[0][0]-310+(az()-.5)*90,y=k==3?-120+az()*240:b.c[0][1]-258+(az()-.5)*90,vy=-250-az()*350,s=296+az()*34;
  const cae=(-vy+Math.sqrt(vy*vy+4*1300*(s-y)))/2600,p=[...Array(6)].map((_,i)=>{const a=i*Math.PI/3,r=R*(.65+az()*.5);return (Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)});
  return{t:b.t,x,y,vx:(az()-.5)*300,vy,s,cae,g:az()*360,d:'M'+p.join('L')+'Z',c:['#C98A4B','#A8652F','#DDA766','#8A4A22'][Math.floor(az()*4)]}}));
