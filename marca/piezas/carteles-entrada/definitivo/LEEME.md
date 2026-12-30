@@ -15,3 +15,8 @@ Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v3.pdf`.
 - Material para exterior: panel de aluminio (dibond) de 3 mm, vinilo impreso y laminado UV mate.
 
 `izquierdo.png` y `derecho.png` son solo para verlos antes.
+
+## Versión junta: 100 × 150 cm
+`el-yopal-carteles-juntos-100x150-imprenta.pdf` lleva los dos carteles en una sola pieza, para imprentas que solo trabajan a 1 × 1,5 m.
+- Imprimir al 100 %. Ocupa toda la pieza, sin sangrado.
+- Un solo corte recto y vertical por el centro, a 50 cm. Hay una marca fina arriba y otra abajo.
