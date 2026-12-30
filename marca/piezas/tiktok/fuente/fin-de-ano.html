@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><title>Fin de año · TikTok</title>
+<link rel="stylesheet" href="../../../../escritorio/app/fuentes/fuentes.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#6F8FCF}
+.e{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.e>*{position:absolute}
+.d{font-family:Sansita;font-weight:900;line-height:.95;white-space:nowrap;text-align:center;left:0;width:1080px}
+.d span{display:inline-block}
+.m{font-family:'Caveat Brush';white-space:nowrap;text-align:center;left:0;width:1080px;line-height:1}
+.t{font-family:Figtree;font-weight:700;white-space:nowrap;text-align:center;left:0;width:1080px;line-height:1.2}
+.aviso{font-family:Figtree;font-weight:500;font-size:27px;text-align:center;left:0;width:1080px;top:1418px;white-space:nowrap}
+.suelo{left:0;width:1080px;top:1270px;height:650px;background:#FFF4E2}
+.sombra{border-radius:50%;background:#4A0E18;opacity:.25}
+.num{font-family:Sansita;font-weight:900;font-size:1000px;line-height:1;left:0;width:1080px;top:400px;text-align:center}
+svg{overflow:visible}
+</style>
+<!-- 1 · Último café -->
+<div class="e" id="a" style="background:#6F8FCF"><div class="suelo"></div>
+ <img src="../../../assets/Logos/logotipo-tinta.svg" style="left:400px;top:170px;width:280px">
+ <div class="d" id="a1" style="top:350px;font-size:150px;color:#4A0E18"><span>Último</span> <span>café</span><br><span>de 2026.</span></div>
+ <svg id="ra" width="1" height="1" style="left:540px;top:1190px"></svg>
+ <div class="sombra" id="as" style="left:340px;top:1312px;width:400px;height:44px"></div>
+ <img id="av" src="recortes/vaso.png" style="left:350px;top:804px;width:380px">
+ <div class="aviso" style="color:#8C1D2F">Imagen ilustrativa. No es una foto real del producto.</div></div>
+<!-- 2 · Cuenta atrás -->
+<div class="e" id="n3" style="background:#8C1D2F"><div class="num" style="color:#FFC83D">3</div></div>
+<div class="e" id="n2" style="background:#FFF4E2"><div class="num" style="color:#8C1D2F">2</div></div>
+<div class="e" id="n1" style="background:#6F8FCF"><div class="num" style="color:#4A0E18">1</div></div>
+<!-- 3 · Primera galleta -->
+<div class="e" id="b" style="background:#FFC83D">
+ <svg id="rb" width="1" height="1" style="left:540px;top:966px"></svg>
+ <svg id="cb" width="1" height="1" style="left:540px;top:966px"></svg>
+ <div class="d" id="b1" style="top:240px;font-size:118px;color:#8C1D2F"><span>Primera</span> <span>galleta</span><br><span>de 2027.</span></div>
+ <img id="bg" src="recortes/choco.png" style="left:225px;top:662px;width:630px">
+ <div class="aviso" style="color:#4A0E18">Imagen ilustrativa. No es una foto real del producto.</div></div>
+<!-- 4 · Cierre bajo el toldo -->
+<div class="e" id="c" style="background:#FFF4E2">
+ <div id="toldo" style="left:0;top:0;width:1080px;height:520px"><svg width="1080" height="520" style="position:absolute;left:0;top:0"><path id="tp" fill="#8C1D2F"/></svg>
+ <img src="../../../assets/Logos/logotipo-crema.svg" style="position:absolute;left:310px;top:170px;width:460px"></div>
+ <div class="d" id="c1" style="top:575px;font-size:160px;color:#8C1D2F"><span>¡Feliz</span> <span>2027!</span></div>
+ <div class="sombra" id="s1" style="left:200px;top:1228px;width:320px;height:34px"></div><div class="sombra" id="s2" style="left:500px;top:1228px;width:380px;height:34px"></div>
+ <img id="cv" src="recortes/vaso.png" style="left:205px;top:802px;width:318px">
+ <img id="cg" src="recortes/choco.png" style="left:495px;top:858px;width:400px">
+ <div class="t" id="c2" style="top:1310px;font-size:44px;color:#4A0E18">Te esperamos bajo el toldo granate.</div>
+ <div class="aviso" style="color:#8C1D2F">Imágenes ilustrativas. No son fotos reales del producto.</div></div>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),DUR=11;
+const sale=x=>1-Math.pow(1-cl(x),3), rebote=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const bota=x=>{x=cl(x);const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
+let r=7;const az=()=>(r=(r*16807)%2147483647)/2147483647;
+// toldo: ocho ondas, como en los carteles
+{let p='M0 -400H1080V450';for(let i=8;i>0;i--)p+=`A67.5 60 0 0 1 ${(i-1)*135} 450`;$('tp').setAttribute('d',p+'Z')}
+const rayos=(el,n,a0,a1,r0,l,k,col,g=22)=>{let s='';for(let i=0;i<n;i++){const a=(a0+(a1-a0)*i/(n-1||1))*Math.PI/180,q=k(i),A=r0+l*.5*(1-q),B=A+l*q;if(q>.02)s+=`<line x1="${Math.cos(a)*A}" y1="${Math.sin(a)*A}" x2="${Math.cos(a)*B}" y2="${Math.sin(a)*B}" stroke="${col}" stroke-width="${g}" stroke-linecap="round"/>`}el.innerHTML=s};
+const papel=[...Array(46)].map(()=>({a:az()*6.283,v:500+az()*750,w:16+az()*16,h:34+az()*30,g:az()*360,vg:-300+az()*600,c:['#8C1D2F','#FFF4E2','#6F8FCF','#4A0E18'][Math.floor(az()*4)]}));
+const pal=(el,t,t0,paso)=>[...el.querySelectorAll('span')].forEach((s,i)=>{const q=rebote((t-t0-i*paso)/.42);s.style.transform=`translateY(${(1-q)*70}px) scale(${.6+.4*q})`;s.style.opacity=cl((t-t0-i*paso)/.12)});
+window.pinta=t=>{
+ const ver=(i,a,b)=>{const v=t>=a&&t<b;$(i).style.visibility=v?'visible':'hidden';return v};
+ if(ver('a',0,3)){ // el titular ya está en el primer fotograma: sirve de portada
+  $('a1').style.transform=`scale(${1+.05*(1-sale(t/.5))})`;
+  const y=bota(t/.85);$('av').style.transform=`translateY(${-1500*(1-y)}px) rotate(${t>1.35&&t<2.55?7*Math.sin((t-1.35)*2*Math.PI/.6)*(1-(t-1.35)/1.2):0}deg)`;$('av').style.transformOrigin='50% 100%';
+  $('as').style.transform=`scaleX(${.3+.7*y})`;$('as').style.opacity=.25*y;
+  rayos($('ra'),9,-180,0,425,80,i=>rebote((t-.8-Math.abs(i-4)*.05)/.4)*(1+.12*Math.sin(t*7+i*1.4)),'#FFC83D')}
+ [['n3',3],['n2',3.65],['n1',4.3]].forEach(([i,a])=>{if(ver(i,a,a+.65)){const q=rebote((t-a)/.35);$(i).firstChild.style.transform=`scale(${(.45+.55*q)*(1-.06*cl((t-a-.35)/.3))}) rotate(${(1-q)*-14}deg)`}});
+ if(ver('b',4.95,8)){const u=t-4.95;
+  const q=rebote(u/.5);$('bg').style.transform=`scale(${.15+.85*q+.015*Math.sin(u*5)}) rotate(${(1-sale(u/.9))*-160+u*5}deg)`;
+  rayos($('rb'),16,0,337.5,350,66,i=>rebote((u-.1-(i%2)*.08)/.4)*(1+.1*Math.sin(u*8+i*Math.PI)),'#FFF4E2',26);$('rb').style.transform=`rotate(${u*10}deg)`;$('rb').style.transformOrigin='0 0';
+  pal($('b1'),u,.12,.12);
+  $('cb').innerHTML=papel.map(p=>{const d=p.v*(1-Math.exp(-3*u))*1.15,x=Math.cos(p.a)*d,y=Math.sin(p.a)*d*1.2+330*u*u;return `<rect x="${-p.w/2}" y="${-p.h/2}" width="${p.w}" height="${p.h}" rx="6" fill="${p.c}" transform="translate(${x} ${y}) rotate(${p.g+p.vg*u}) scale(1 ${Math.cos(u*6+p.g).toFixed(3)})"/>`}).join('')}
+ if(ver('c',8,99)){const u=t-8;
+  $('toldo').style.transform=`translateY(${-560*(1-rebote(u/.55))}px)`;pal($('c1'),u,.3,.12);
+  const v=rebote((u-.5)/.5),g=rebote((u-.65)/.6);
+  $('cv').style.transform=`translateX(${-620*(1-v)}px)`;$('cg').style.transform=`translateX(${700*(1-g)}px) rotate(${200*(1-g)}deg)`;
+  $('s1').style.transform=`translateX(${-620*(1-v)}px)`;$('s2').style.transform=`translateX(${700*(1-g)}px)`;
+  const w=sale((u-1)/.4);$('c2').style.opacity=w;$('c2').style.transform=`translateY(${30*(1-w)}px)`}
+};
+const lib=location.hash!=='#fotograma';if(lib){const ini=performance.now();(function f(){pinta(((performance.now()-ini)/1000)%DUR);requestAnimationFrame(f)})()}else pinta(0);
+</script>
