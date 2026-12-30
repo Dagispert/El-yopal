@@ -1,8 +1,9 @@
 # Carteles de la entrada · 50 × 150 cm · diseño Toldo
 
-Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v3.pdf`.
+Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v4.pdf`.
 
 - Página 1: izquierdo (café, con galleta choco). Página 2: derecho (galletas Lotus y pistacho).
+- Los dos son espejo: producto hacia fuera y texto hacia la puerta. El del café va a la izquierda de la entrada y el de la galleta, a la derecha.
 - Tamaño final (corte): 500 × 1500 mm.
 - Sangrado: 5 mm por lado. Marcas de corte fuera del sangrado.
 - Imprimir al 100 %, sin "ajustar a la página".
@@ -17,6 +18,6 @@ Envía a la imprenta **solo** `el-yopal-carteles-50x150-imprenta-v3.pdf`.
 `izquierdo.png` y `derecho.png` son solo para verlos antes.
 
 ## Versión junta: 100 × 150 cm
-`el-yopal-carteles-juntos-100x150-imprenta.pdf` lleva los dos carteles en una sola pieza, para imprentas que solo trabajan a 1 × 1,5 m.
+`el-yopal-carteles-juntos-100x150-imprenta-v2.pdf` lleva los dos carteles en una sola pieza, para imprentas que solo trabajan a 1 × 1,5 m.
 - Imprimir al 100 %. Ocupa toda la pieza, sin sangrado.
 - Un solo corte recto y vertical por el centro, a 50 cm. Hay una marca fina arriba y otra abajo.

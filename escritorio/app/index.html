@@ -1519,9 +1519,10 @@ const ENT_PROD = {
   /* producto gigante que se sale del cartel */
   toldo: {
     izq: {
-      corto: [{ foto: 'vaso_limpio', alto: 1050, cx: 882, cy: 1622, giro: -8 }],
-      largo: [{ foto: 'vaso_limpio', alto: 1160, cx: 858, cy: 1880, giro: -8 }, { foto: 'galleta_limpia', alto: 1220, cx: 735, cy: 2740 }],
-      estrecho: [{ cx: 760, cy: 2260, alto: 1390 }, { cx: 700, cy: 3290, alto: 1300 }]
+      /* espejo del derecho: producto a la izquierda y texto a la derecha */
+      corto: [{ foto: 'vaso_limpio', alto: 1050, cx: 318, cy: 1622, giro: 8 }],
+      largo: [{ foto: 'vaso_limpio', alto: 1160, cx: 342, cy: 1880, giro: 8 }, { foto: 'galleta_limpia', alto: 1220, cx: 465, cy: 2740 }],
+      estrecho: [{ cx: 465, cy: 2260, alto: 1390 }, { cx: 500, cy: 3290, alto: 1300 }]
     },
     der: {
       corto: [{ foto: 'galleta_limpia', alto: 1045, cx: 880, cy: 1655 }],
@@ -1626,7 +1627,7 @@ function toldoEnt(ctx, g) {
   d += ` H${nf(-sg)} Z`;
   G(ctx, 'toldo', () => { ctx.fillStyle = C.granate; if (ctx.__svg) ctx.relleno(d); else ctx.fill(new Path2D(d)); });
 }
-/* Pregunta en dos líneas, alineada a la izquierda, y la nota a mano junto al producto */
+/* Pregunta en dos líneas y la nota a mano junto al producto. Los dos carteles son espejo: el derecho alinea a la izquierda y el izquierdo, a la derecha */
 function textosToldo(ctx, v, g, col) {
   const der = v.lado === 'der', borde = g.L3(ENT.borde, 70, 75), ancho1 = 1200 - 2 * borde;
   const todas = [v.tolIzq1, v.tolIzq2, v.tolDer1, v.tolDer2].map((t) => t || ' ');
@@ -1636,14 +1637,15 @@ function textosToldo(ctx, v, g, col) {
   const base1 = g.L3(TOLDO.liso, 370, 429) + TOLDO.onda + g.L3(55, 100, 120) + Math.max(...M.map((m) => m.actualBoundingBoxAscent)) / 100 * s;
   G(ctx, 'titular', () => [der ? v.tolDer1 : v.tolIzq1, der ? v.tolDer2 : v.tolIzq2].forEach((t, i) => {
     medir(ctx, FD(s), 0);
-    texto(ctx, t, borde + (t ? ctx.measureText(t).actualBoundingBoxLeft : 0), base1 + i * 0.9 * s, { font: FD(s), color: col.tinta });
+    const m = ctx.measureText(t || ' ');
+    texto(ctx, t, der ? borde + (t ? m.actualBoundingBoxLeft : 0) : 1200 - borde - m.actualBoundingBoxRight, base1 + i * 0.9 * s, { font: FD(s), color: col.tinta });
   }));
   const nota = der ? v.tolNotaDer : v.tolNotaIzq;
   if (!nota) return;
   let L = [nota];
   if (ancho(ctx, nota, FM(118), 0) > g.L3(430, 430, 700) && /\s/.test(nota.trim())) L = partirDos(ctx, nota);
   const sn = Math.min(g.L3(128, 128, 150), ...L.map((l) => 100 * g.L3(420, 420, 560) / ancho(ctx, l, FM(100), 0)));
-  const cx = der ? g.L3(262, 250, 355) : g.L3(280, 232, 390), cy = der ? g.L3(1320, 1400, 1325) : g.L3(1345, 1430, 1325);
+  const cx = der ? g.L3(262, 250, 355) : g.L3(920, 968, 810), cy = der ? g.L3(1320, 1400, 1325) : g.L3(1345, 1430, 1325);
   G(ctx, 'nota', () => girar(ctx, cx, cy, -8, () => L.forEach((l, i) => texto(ctx, l, cx, cy + (i - (L.length - 1) / 2) * sn * 0.92 + sn * 0.3, { font: FM(sn), color: col.tinta, align: 'center' }))));
 }
 /* Franja de aviso al pie: 4 cm de alto, letra de 1,45 cm y 3 cm de margen a los lados, en cualquier medida */
