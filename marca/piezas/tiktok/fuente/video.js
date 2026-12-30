@@ -3,7 +3,7 @@
 //      node video.js 0.5 1 3.2  → solo esos segundos, en PNG, en la carpeta $SALIDA
 const path=require('path'),fs=require('fs'),os=require('os'),{execFileSync}=require('child_process');
 const {chromium}=require('playwright');
-const FPS=60,DUR=11,N=Math.min(6,os.cpus().length),mira=process.argv.slice(2).map(Number);
+const FPS=60,DUR=18,N=Math.min(6,os.cpus().length),mira=process.argv.slice(2).map(Number);
 const tmp=process.env.SALIDA||fs.mkdtempSync(path.join(os.tmpdir(),'yopal-'));fs.mkdirSync(tmp,{recursive:true});
 (async()=>{
   const b=await chromium.launch(),lista=mira.length?mira:[...Array(FPS*DUR)].map((_,i)=>i/FPS);
